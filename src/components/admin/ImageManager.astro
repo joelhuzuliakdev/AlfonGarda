@@ -1,0 +1,246 @@
+---
+import type { ProjectDetail } from '@/lib/projects';
+import { imageKindLabel } from '@/lib/projects';
+import { IMAGE_RULES } from '@/lib/validations';
+import Icon from '@/components/ui/Icon.astro';
+
+interface Props { project: ProjectDetail }
+const { project } = Astro.props;
+const back = `/admin/proyectos/${project.id}#imagenes`;
+const kinds = Object.entries(imageKindLabel) as [keyof typeof imageKindLabel, string][];
+---
+
+<section id="imagenes" aria-labelledby="imagenes-title" class="scroll-mt-8">
+  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h2 id="imagenes-title" class="text-3xl">Fotografías, renders y planos</h2>
+      <p class="mt-1 text-sm text-muted">
+        {project.images.length} {project.images.length === 1 ? 'imagen' : 'imágenes'} · Se optimizan automáticamente a WebP (máx. {IMAGE_RULES.maxDimension}px).
+      </p>
+    </div>
+  </div>
+
+  <!-- Subida -->
+  <div
+    class="border border-dashed border-stone bg-warm p-6 transition-colors data-[drag=true]:border-ink data-[drag=true]:bg-sand/40 md:p-8"
+    data-uploader
+    data-project-id={project.id}
+    data-project-slug={project.slug}
+    data-max-bytes={25 * 1024 * 1024}
+    data-max-dimension={IMAGE_RULES.maxDimension}
+    data-quality={IMAGE_RULES.quality}
+  >
+    <div class="flex flex-col items-center gap-4 text-center">
+      <Icon name="upload" size={32} stroke={1} class="text-muted" />
+      <p class="text-sm">Arrastrá imágenes aquí o</p>
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <label class="btn btn-primary cursor-pointer">
+          Seleccionar archivos
+          <input type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" class="sr-only" data-file-input />
+        </label>
+        <label class="flex items-center gap-2 text-sm">
+          <span class="sr-only">Tipo de imagen</span>
+          <select class="field w-auto min-w-36 py-2" data-kind>
+            {kinds.map(([value, label]) => <option value={value}>{label}</option>)}
+          </select>
+        </label>
+      </div>
+      <p class="text-xs text-muted">JPG, PNG, WebP o AVIF · hasta 25 MB por archivo · varias a la vez</p>
+    </div>
+    <ul class="mt-6 space-y-2 text-sm empty:hidden" data-upload-list aria-live="polite"></ul>
+  </div>
+
+  <!-- Galería -->
+  {project.images.length > 0 && (
+    <ol class="mt-8 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      {project.images.map((img, i) => {
+        const isCover = img.image_url === project.cover_image;
+        return (
+          <li class:list={['flex flex-col border bg-warm', isCover ? 'border-ink' : 'border-sand']}>
+            <div class="relative aspect-[4/3] overflow-hidden bg-sand">
+              <img src={img.image_url} alt={img.alt_text ?? ''} loading="lazy" width={img.width ?? 400} height={img.height ?? 300} class:list={['h-full w-full', img.kind === 'plan' ? 'object-contain' : 'object-cover']} />
+              <span class="absolute top-2 left-2 bg-warm/95 px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.14em]">{String(i + 1).padStart(2, '0')} · {imageKindLabel[img.kind]}</span>
+              {isCover && <span class="absolute top-2 right-2 inline-flex items-center gap-1 bg-ink px-2 py-0.5 text-[0.625rem] font-semibold uppercase tracking-[0.14em] text-warm"><Icon name="star" size={12} /> Portada</span>}
+            </div>
+
+            <form method="post" action="/api/admin/images" class="space-y-3 p-4">
+              <input type="hidden" name="_action" value="update" />
+              <input type="hidden" name="id" value={img.id} />
+              <input type="hidden" name="back" value={back} />
+              <div>
+                <label for={`alt-${img.id}`} class="field-label">Texto alternativo (SEO)</label>
+                <input id={`alt-${img.id}`} name="alt_text" class="field py-1.5 text-sm" maxlength="200" value={img.alt_text ?? ''} placeholder="Ej: Living con doble altura y ventanal al jardín" />
+              </div>
+              <div class="flex items-end gap-3">
+                <div class="flex-1">
+                  <label for={`kind-${img.id}`} class="field-label">Tipo</label>
+                  <select id={`kind-${img.id}`} name="kind" class="field py-1.5 text-sm">
+                    {kinds.map(([value, label]) => <option value={value} selected={img.kind === value}>{label}</option>)}
+                  </select>
+                </div>
+                <button class="inline-flex h-9 items-center border border-ink px-3 text-xs hover:bg-ink hover:text-warm">Guardar</button>
+              </div>
+            </form>
+
+            <div class="mt-auto flex items-center gap-1 border-t border-sand p-2">
+              <form method="post" action="/api/admin/images">
+                <input type="hidden" name="_action" value="move" /><input type="hidden" name="id" value={img.id} /><input type="hidden" name="direction" value="up" /><input type="hidden" name="back" value={back} />
+                <button class="inline-flex h-9 w-9 items-center justify-center hover:bg-sand disabled:opacity-30" disabled={i === 0} aria-label="Mover antes"><Icon name="arrow-up" size={16} /></button>
+              </form>
+              <form method="post" action="/api/admin/images">
+                <input type="hidden" name="_action" value="move" /><input type="hidden" name="id" value={img.id} /><input type="hidden" name="direction" value="down" /><input type="hidden" name="back" value={back} />
+                <button class="inline-flex h-9 w-9 items-center justify-center hover:bg-sand disabled:opacity-30" disabled={i === project.images.length - 1} aria-label="Mover después"><Icon name="arrow-down" size={16} /></button>
+              </form>
+              {!isCover && (
+                <form method="post" action="/api/admin/images" class="ml-1">
+                  <input type="hidden" name="_action" value="cover" /><input type="hidden" name="id" value={img.id} /><input type="hidden" name="back" value={back} />
+                  <button class="inline-flex h-9 items-center gap-1.5 px-2 text-xs hover:bg-sand"><Icon name="star" size={15} /> Usar como portada</button>
+                </form>
+              )}
+              <form method="post" action="/api/admin/images" class="ml-auto" data-confirm="¿Eliminar esta imagen? No se puede deshacer.">
+                <input type="hidden" name="_action" value="delete" /><input type="hidden" name="id" value={img.id} /><input type="hidden" name="back" value={back} />
+                <button class="inline-flex h-9 w-9 items-center justify-center text-[#8a3b2e] hover:bg-[#8a3b2e]/10" aria-label="Eliminar imagen"><Icon name="trash" size={16} /></button>
+              </form>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  )}
+</section>
+
+<script>
+  import { createBrowserClient } from '@supabase/ssr';
+  import { slugify } from '@/lib/utils';
+
+  const BUCKET = 'project-images';
+  const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
+  const root = document.querySelector<HTMLElement>('[data-uploader]');
+
+  if (root) {
+    const projectId = root.dataset.projectId!;
+    const projectSlug = root.dataset.projectSlug!;
+    const maxBytes = Number(root.dataset.maxBytes);
+    const maxDim = Number(root.dataset.maxDimension);
+    const quality = Number(root.dataset.quality);
+    const input = root.querySelector<HTMLInputElement>('[data-file-input]')!;
+    const kindSelect = root.querySelector<HTMLSelectElement>('[data-kind]')!;
+    const list = root.querySelector<HTMLUListElement>('[data-upload-list]')!;
+
+    const url = import.meta.env.PUBLIC_SUPABASE_URL;
+    const key = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
+    const supabase = url && key ? createBrowserClient(url, key) : null;
+
+    const row = (name: string) => {
+      const li = document.createElement('li');
+      li.className = 'flex items-center justify-between gap-4 border-b border-sand py-2';
+      const label = document.createElement('span');
+      label.className = 'truncate';
+      label.textContent = name;
+      const state = document.createElement('span');
+      state.className = 'shrink-0 text-xs text-muted';
+      state.textContent = 'En cola';
+      li.append(label, state);
+      list.append(li);
+      return (text: string, error = false) => {
+        state.textContent = text;
+        state.className = `shrink-0 text-xs ${error ? 'text-[#8a3b2e]' : 'text-muted'}`;
+      };
+    };
+
+    /** Redimensiona y convierte a WebP en el navegador (sin dependencias). */
+    const toWebp = async (file: File): Promise<{ blob: Blob; width: number; height: number }> => {
+      const bitmap = await createImageBitmap(file);
+      const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+      const width = Math.round(bitmap.width * scale);
+      const height = Math.round(bitmap.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d')!;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bitmap, 0, 0, width, height);
+      bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', quality));
+      if (!blob || blob.type !== 'image/webp') throw new Error('Tu navegador no pudo convertir la imagen a WebP.');
+      return { blob, width, height };
+    };
+
+    const upload = async (files: File[]) => {
+      if (!supabase) {
+        alert('Supabase no está configurado.');
+        return;
+      }
+      const kind = kindSelect.value;
+      let okCount = 0;
+      for (const file of files) {
+        const set = row(file.name);
+        if (!ACCEPTED.includes(file.type)) {
+          set('Formato no permitido', true);
+          continue;
+        }
+        if (file.size > maxBytes) {
+          set('Supera 25 MB', true);
+          continue;
+        }
+        try {
+          set('Optimizando…');
+          const { blob, width, height } = await toWebp(file);
+          if (blob.size > 10 * 1024 * 1024) throw new Error('La imagen optimizada supera 10 MB.');
+          const base = slugify(file.name.replace(/\.[^.]+$/, '')).slice(0, 40) || kind;
+          const path = `projects/${projectId}/${projectSlug}-${base}-${crypto.randomUUID().slice(0, 8)}.webp`;
+          set('Subiendo…');
+          const { error } = await supabase.storage.from(BUCKET).upload(path, blob, {
+            contentType: 'image/webp',
+            cacheControl: '31536000',
+            upsert: false,
+          });
+          if (error) throw new Error(error.message);
+          set('Registrando…');
+          const res = await fetch('/api/admin/images', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ _action: 'register', project_id: projectId, storage_path: path, width, height, kind }),
+          });
+          if (!res.ok) {
+            await supabase.storage.from(BUCKET).remove([path]);
+            const data = await res.json().catch(() => ({}));
+            throw new Error(data.error ?? 'No se pudo registrar la imagen.');
+          }
+          set(`Listo · ${(blob.size / 1024).toFixed(0)} KB`);
+          okCount++;
+        } catch (err) {
+          set(err instanceof Error ? err.message : 'Error al subir', true);
+        }
+      }
+      if (okCount > 0) {
+        const done = document.createElement('li');
+        done.className = 'pt-2 text-sm text-ink';
+        done.textContent = 'Actualizando galería…';
+        list.append(done);
+        setTimeout(() => location.assign(`${location.pathname}?ok=image-saved#imagenes`), 600);
+      }
+    };
+
+    input.addEventListener('change', () => {
+      if (input.files?.length) upload(Array.from(input.files));
+      input.value = '';
+    });
+    ['dragenter', 'dragover'].forEach((ev) =>
+      root.addEventListener(ev, (e) => {
+        e.preventDefault();
+        root.dataset.drag = 'true';
+      }),
+    );
+    ['dragleave', 'drop'].forEach((ev) =>
+      root.addEventListener(ev, (e) => {
+        e.preventDefault();
+        root.dataset.drag = 'false';
+      }),
+    );
+    root.addEventListener('drop', (e) => {
+      const files = Array.from((e as DragEvent).dataTransfer?.files ?? []);
+      if (files.length) upload(files);
+    });
+  }
+</script>

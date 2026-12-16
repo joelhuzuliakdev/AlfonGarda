@@ -1,0 +1,26 @@
+---
+import type { ProjectCardData } from '@/lib/projects';
+import type { CategoryRow } from '@/lib/database.types';
+import { categoryName } from '@/lib/projects';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: ProjectCardData[];
+  categories: CategoryRow[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { projects, categories, headingLevel = 'h3' } = Astro.props;
+---
+
+<div class="grid gap-x-10 gap-y-16 md:grid-cols-2 md:gap-x-16 md:gap-y-24 md:pb-28 [&>*:nth-child(even)]:md:translate-y-28">
+  {projects.map((project, i) => (
+    <ProjectCard
+      project={project}
+      categoryName={categoryName(categories, project.category)}
+      index={i}
+      aspect={i % 4 === 1 || i % 4 === 2 ? 'landscape' : 'portrait'}
+      eager={i < 2}
+      headingLevel={headingLevel}
+    />
+  ))}
+</div>

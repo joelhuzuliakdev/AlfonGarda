@@ -1,0 +1,28 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ProjectDetail from '@/components/ProjectDetail.astro';
+import { getCategories, getProjectById } from '@/lib/projects';
+import { isUuid } from '@/lib/validations';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase!;
+const id = Astro.params.id;
+if (!isUuid(id)) return Astro.redirect('/admin/proyectos?error=not-found');
+const [project, categories] = await Promise.all([getProjectById(id, supabase), getCategories(supabase)]);
+if (!project) return Astro.redirect('/admin/proyectos?error=not-found');
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Proyectos', path: '/proyectos' },
+  { name: project.title, path: `/proyectos/${project.slug}` },
+];
+---
+
+<Layout title={`Vista previa: ${project.title}`} description={project.summary} noindex canonicalPath={`/proyectos/${project.slug}`}>
+  <div class="flex flex-wrap items-center justify-center gap-4 bg-ink px-4 py-2.5 text-center text-xs uppercase tracking-[0.16em] text-warm">
+    <span>Vista previa · {project.status === 'published' ? 'Publicado' : 'Borrador (no visible al público)'}</span>
+    <a href={`/admin/proyectos/${project.id}`} class="underline underline-offset-4">Volver a editar</a>
+  </div>
+  <ProjectDetail project={project} categories={categories} breadcrumbs={breadcrumbs} />
+</Layout>

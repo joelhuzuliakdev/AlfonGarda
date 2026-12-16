@@ -1,0 +1,179 @@
+---
+import { projectTypes } from '@/config/content';
+import Icon from './ui/Icon.astro';
+
+interface Props {
+  projectSlug?: string;
+  projectTitle?: string;
+  idPrefix?: string;
+}
+const { projectSlug = '', projectTitle, idPrefix = 'cf' } = Astro.props;
+const id = (name: string) => `${idPrefix}-${name}`;
+const status = Astro.url.searchParams.get('enviado');
+---
+
+<form
+  method="post"
+  action="/api/contact"
+  class="contact-form grid gap-x-10 gap-y-8 sm:grid-cols-2"
+  novalidate
+  data-contact-form
+>
+  <input type="hidden" name="source_page" value={Astro.url.pathname} />
+  <input type="hidden" name="project_slug" value={projectSlug} />
+  <input type="hidden" name="ts" value="" data-ts />
+  <!-- Campo trampa anti-spam: los humanos no lo ven -->
+  <div class="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden="true">
+    <label for={id('website')}>No completar este campo</label>
+    <input id={id('website')} type="text" name="website" tabindex="-1" autocomplete="off" />
+  </div>
+
+  <div>
+    <label for={id('name')} class="field-label">Nombre y apellido *</label>
+    <input id={id('name')} name="name" type="text" class="field" required minlength="2" maxlength="120" autocomplete="name" aria-describedby={id('name-error')} />
+    <p id={id('name-error')} class="field-error" data-error-for="name" hidden></p>
+  </div>
+  <div>
+    <label for={id('email')} class="field-label">Correo electrónico *</label>
+    <input id={id('email')} name="email" type="email" class="field" required maxlength="160" autocomplete="email" inputmode="email" aria-describedby={id('email-error')} />
+    <p id={id('email-error')} class="field-error" data-error-for="email" hidden></p>
+  </div>
+  <div>
+    <label for={id('phone')} class="field-label">Teléfono</label>
+    <input id={id('phone')} name="phone" type="tel" class="field" maxlength="40" autocomplete="tel" inputmode="tel" aria-describedby={id('phone-error')} />
+    <p id={id('phone-error')} class="field-error" data-error-for="phone" hidden></p>
+  </div>
+  <div>
+    <label for={id('type')} class="field-label">Tipo de proyecto *</label>
+    <select id={id('type')} name="project_type" class="field" required aria-describedby={id('type-error')}>
+      <option value="" selected disabled>Seleccioná una opción</option>
+      {projectTypes.map((t) => <option value={t}>{t}</option>)}
+    </select>
+    <p id={id('type-error')} class="field-error" data-error-for="project_type" hidden></p>
+  </div>
+  <div>
+    <label for={id('location')} class="field-label">Ubicación del proyecto</label>
+    <input id={id('location')} name="project_location" type="text" class="field" maxlength="120" placeholder="Ej: Río Segundo" />
+  </div>
+  <div>
+    <label for={id('budget')} class="field-label">Presupuesto estimado <span class="normal-case tracking-normal">(opcional)</span></label>
+    <input id={id('budget')} name="budget" type="text" class="field" maxlength="80" />
+  </div>
+  <div class="sm:col-span-2">
+    <label for={id('message')} class="field-label">Contanos sobre tu proyecto *</label>
+    <textarea id={id('message')} name="message" class="field" required minlength="10" maxlength="4000" rows="5" aria-describedby={id('message-error')}>{projectTitle ? `Me interesa conversar sobre un proyecto similar a "${projectTitle}".\n\n` : ''}</textarea>
+    <p id={id('message-error')} class="field-error" data-error-for="message" hidden></p>
+  </div>
+
+  <div class="flex flex-col gap-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
+    <p class="text-xs text-muted">* Campos obligatorios. Tus datos solo se usan para responder tu consulta.</p>
+    <button type="submit" class="btn btn-primary" data-submit>
+      <span data-label>Enviar consulta</span>
+      <Icon name="loader-2" size={16} class="hidden animate-spin" />
+      <Icon name="arrow-right" size={16} stroke={1.5} />
+    </button>
+  </div>
+
+  <div class="sm:col-span-2" role="status" aria-live="polite" data-form-status>
+    {status === 'ok' && (
+      <p class="flex items-start gap-3 border border-sand bg-warm p-5 text-sm text-ink">
+        <Icon name="check" size={18} /> ¡Gracias! Tu consulta fue enviada. Te respondemos a la brevedad.
+      </p>
+    )}
+    {status === 'error' && (
+      <p class="flex items-start gap-3 border border-[#8a3b2e]/40 p-5 text-sm text-[#8a3b2e]">
+        <Icon name="alert-circle" size={18} /> No pudimos enviar tu consulta. Revisá los datos e intentá nuevamente.
+      </p>
+    )}
+  </div>
+</form>
+
+<script>
+  type ApiResponse = { ok: boolean; message?: string; errors?: Record<string, string> };
+
+  document.querySelectorAll<HTMLFormElement>('[data-contact-form]').forEach((form) => {
+    const ts = form.querySelector<HTMLInputElement>('[data-ts]');
+    if (ts) ts.value = String(Date.now());
+    const statusBox = form.querySelector<HTMLElement>('[data-form-status]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    const label = submit.querySelector<HTMLElement>('[data-label]')!;
+    const spinner = submit.querySelector<SVGElement>('.animate-spin');
+
+    const setError = (name: string, message: string | null) => {
+      const field = form.elements.namedItem(name) as HTMLInputElement | null;
+      const box = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+      if (field) field.setAttribute('aria-invalid', message ? 'true' : 'false');
+      if (box) {
+        box.textContent = message ?? '';
+        box.hidden = !message;
+      }
+    };
+
+    const clientValidate = (): Record<string, string> => {
+      const errors: Record<string, string> = {};
+      const get = (n: string) => ((form.elements.namedItem(n) as HTMLInputElement | null)?.value ?? '').trim();
+      if (get('name').length < 2) errors.name = 'Ingresá tu nombre y apellido.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(get('email'))) errors.email = 'Ingresá un correo electrónico válido.';
+      if (get('phone') && !/^[+\d\s()-]{6,40}$/.test(get('phone'))) errors.phone = 'Ingresá un teléfono válido.';
+      if (!get('project_type')) errors.project_type = 'Seleccioná el tipo de proyecto.';
+      if (get('message').length < 10) errors.message = 'Contanos un poco más sobre tu consulta (mínimo 10 caracteres).';
+      return errors;
+    };
+
+    const showStatus = (kind: 'ok' | 'error', text: string) => {
+      statusBox.innerHTML = '';
+      const p = document.createElement('p');
+      p.className =
+        kind === 'ok'
+          ? 'border border-sand bg-warm p-5 text-sm text-ink'
+          : 'border border-[#8a3b2e]/40 p-5 text-sm text-[#8a3b2e]';
+      p.textContent = text;
+      statusBox.appendChild(p);
+    };
+
+    const setLoading = (loading: boolean) => {
+      submit.disabled = loading;
+      submit.setAttribute('aria-busy', String(loading));
+      label.textContent = loading ? 'Enviando…' : 'Enviar consulta';
+      spinner?.classList.toggle('hidden', !loading);
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      ['name', 'email', 'phone', 'project_type', 'message'].forEach((n) => setError(n, null));
+      const errors = clientValidate();
+      if (Object.keys(errors).length) {
+        Object.entries(errors).forEach(([n, m]) => setError(n, m));
+        (form.elements.namedItem(Object.keys(errors)[0]) as HTMLElement | null)?.focus();
+        return;
+      }
+      setLoading(true);
+      statusBox.innerHTML = '';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          body: new FormData(form),
+          headers: { Accept: 'application/json' },
+        });
+        const data = (await res.json().catch(() => ({ ok: false }))) as ApiResponse;
+        if (res.ok && data.ok) {
+          form.reset();
+          if (ts) ts.value = String(Date.now());
+          showStatus('ok', data.message ?? '¡Gracias! Tu consulta fue enviada. Te respondemos a la brevedad.');
+          const track = (window as unknown as { trackEvent?: (n: string, p?: Record<string, string>) => void }).trackEvent;
+          track?.('generate_lead', {
+            form: 'contacto',
+            project_slug: (form.elements.namedItem('project_slug') as HTMLInputElement | null)?.value ?? '',
+          });
+        } else {
+          if (data.errors) Object.entries(data.errors).forEach(([n, m]) => setError(n, m));
+          showStatus('error', data.message ?? 'No pudimos enviar tu consulta. Intentá nuevamente en unos minutos.');
+        }
+      } catch {
+        showStatus('error', 'No pudimos conectar con el servidor. Revisá tu conexión e intentá nuevamente.');
+      } finally {
+        setLoading(false);
+      }
+    });
+  });
+</script>

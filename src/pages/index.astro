@@ -1,0 +1,57 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Hero from '@/components/Hero.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import EmptyProjects from '@/components/EmptyProjects.astro';
+import AboutSection from '@/components/AboutSection.astro';
+import ServicesSection from '@/components/ServicesSection.astro';
+import ProcessSection from '@/components/ProcessSection.astro';
+import ContactSection from '@/components/ContactSection.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getCategories, getFeaturedProject, getPublishedProjects } from '@/lib/projects';
+import { site } from '@/config/site';
+import { PUBLIC_CACHE } from '@/lib/utils';
+
+export const prerender = false;
+
+const [featured, projects, categories] = await Promise.all([
+  getFeaturedProject(),
+  getPublishedProjects({ limit: 4 }),
+  getCategories(),
+]);
+
+Astro.response.headers.set('Cache-Control', PUBLIC_CACHE);
+---
+
+<Layout
+  title={site.seo.defaultTitle}
+  description={site.seo.defaultDescription}
+  canonicalPath="/"
+  image={featured?.cover_image ? { src: featured.cover_image, alt: featured.cover_alt, width: featured.cover_width, height: featured.cover_height } : null}
+>
+  <Hero featured={featured} />
+
+  <section class="border-t border-sand py-24 md:py-32" aria-label="Proyectos seleccionados">
+    <div class="container-page">
+      <div class="mb-16 flex flex-col gap-8 md:mb-20 md:flex-row md:items-end md:justify-between">
+        <SectionHeading index="01" eyebrow="Proyectos" title="Espacios pensados para ser habitados.">
+          <p class="mt-6 max-w-xl text-lead text-muted">
+            Una selección de proyectos de arquitectura residencial, comercial e interiorismo en Río Segundo y Córdoba.
+          </p>
+        </SectionHeading>
+        {projects.length > 0 && (
+          <a href="/proyectos" class="btn btn-ghost self-start md:self-end" data-reveal>
+            Ver portfolio completo <Icon name="arrow-right" size={16} stroke={1.5} />
+          </a>
+        )}
+      </div>
+      {projects.length > 0 ? <ProjectGrid projects={projects} categories={categories} /> : <EmptyProjects />}
+    </div>
+  </section>
+
+  <AboutSection />
+  <ServicesSection limit={6} />
+  <ProcessSection />
+  <ContactSection />
+</Layout>

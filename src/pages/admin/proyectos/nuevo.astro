@@ -1,0 +1,35 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import PageHeader from '@/components/admin/PageHeader.astro';
+import ProjectForm from '@/components/admin/ProjectForm.astro';
+import FlashMessage from '@/components/admin/FlashMessage.astro';
+import { getCategories } from '@/lib/projects';
+import { emptyProject, saveProjectFromForm } from '@/lib/project-actions';
+import type { FieldErrors } from '@/lib/validations';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase!;
+let values = emptyProject();
+let errors: FieldErrors = {};
+let errorCode: string | null = null;
+
+if (Astro.request.method === 'POST') {
+  const result = await saveProjectFromForm(supabase, await Astro.request.formData());
+  if (result.ok && result.id) return Astro.redirect(`/admin/proyectos/${result.id}?ok=created#imagenes`, 303);
+  values = result.values;
+  errors = result.errors;
+  errorCode = result.code ?? 'server';
+  Astro.response.status = 422;
+}
+
+const categories = await getCategories(supabase);
+---
+
+<AdminLayout title="Nuevo proyecto">
+  <PageHeader title="Nuevo proyecto" description="Paso 1 de 2: completá la información. Después vas a poder cargar las fotografías.">
+    <a href="/admin/proyectos" class="btn btn-ghost">Cancelar</a>
+  </PageHeader>
+  {errorCode && <FlashMessage error={errorCode} ok={null} />}
+  <ProjectForm values={values} errors={errors} categories={categories} mode="create" />
+</AdminLayout>

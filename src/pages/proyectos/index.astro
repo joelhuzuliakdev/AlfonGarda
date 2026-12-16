@@ -1,0 +1,77 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import CategoryFilter from '@/components/CategoryFilter.astro';
+import ProjectGrid from '@/components/ProjectGrid.astro';
+import EmptyProjects from '@/components/EmptyProjects.astro';
+import ContactSection from '@/components/ContactSection.astro';
+import { getCategories, getPublishedProjects } from '@/lib/projects';
+import { PUBLIC_CACHE } from '@/lib/utils';
+import { absoluteUrl } from '@/config/site';
+
+export const prerender = false;
+
+const [all, categories] = await Promise.all([getPublishedProjects(), getCategories()]);
+
+const requested = Astro.url.searchParams.get('categoria');
+const activeCategory = requested && categories.some((c) => c.slug === requested) ? requested : null;
+if (requested && !activeCategory) return Astro.redirect('/proyectos', 301);
+
+const counts = all.reduce<Record<string, number>>((acc, p) => {
+  if (p.category) acc[p.category] = (acc[p.category] ?? 0) + 1;
+  return acc;
+}, {});
+const projects = activeCategory ? all.filter((p) => p.category === activeCategory) : all;
+const activeName = categories.find((c) => c.slug === activeCategory)?.name;
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Proyectos', path: '/proyectos' },
+];
+
+const itemList = {
+  '@type': 'ItemList',
+  itemListElement: all.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: absoluteUrl(`/proyectos/${p.slug}`),
+    name: p.title,
+  })),
+};
+
+Astro.response.headers.set('Cache-Control', PUBLIC_CACHE);
+---
+
+<Layout
+  title={activeName ? `Proyectos de ${activeName.toLowerCase()} en Córdoba` : 'Proyectos de arquitectura en Río Segundo y Córdoba'}
+  description="Portfolio de Alfon Garda: proyectos de arquitectura residencial, comercial, diseño de interiores, remodelaciones y ampliaciones en Río Segundo y la provincia de Córdoba."
+  canonicalPath="/proyectos"
+  pageType="CollectionPage"
+  breadcrumbs={breadcrumbs}
+  schema={all.length ? [itemList] : []}
+>
+  <section class="container-page pt-10 pb-24 md:pt-14 md:pb-32">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="mt-12 grid gap-8 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        <p class="eyebrow eyebrow-rule">Portfolio{activeName ? ` · ${activeName}` : ''}</p>
+        <h1 class="mt-5 text-display">Proyectos</h1>
+      </div>
+      <p class="text-lead text-muted lg:col-span-4">
+        Arquitectura residencial y comercial, interiores, remodelaciones y ampliaciones en Río Segundo y Córdoba.
+      </p>
+    </div>
+
+    <div class="mt-16 mb-14">
+      <CategoryFilter categories={categories} active={activeCategory} counts={counts} />
+    </div>
+
+    {projects.length > 0 ? (
+      <ProjectGrid projects={projects} categories={categories} headingLevel="h2" />
+    ) : (
+      <EmptyProjects filtered={Boolean(activeCategory)} />
+    )}
+  </section>
+
+  <ContactSection index="—" title="Hablemos sobre tu próximo proyecto." />
+</Layout>

@@ -1,0 +1,17 @@
+---
+import { site } from '@/config/site';
+interface Props {
+  size?: 'sm' | 'md' | 'lg';
+  withTagline?: boolean;
+  class?: string;
+}
+const { size = 'md', withTagline = false, class: className } = Astro.props;
+const sizes = { sm: 'text-[0.95rem]', md: 'text-[1.05rem] md:text-[1.15rem]', lg: 'text-[1.6rem] md:text-[2.1rem]' };
+---
+
+<span class:list={['inline-flex flex-col items-start gap-2', className]}>
+  <span class:list={['wordmark text-ink', sizes[size]]}>{site.brand}</span>
+  {withTagline && (
+    <span class="text-[0.625rem] font-semibold uppercase tracking-[0.32em] text-muted">{site.tagline}</span>
+  )}
+</span>

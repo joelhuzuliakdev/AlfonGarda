@@ -1,0 +1,260 @@
+@import '@fontsource-variable/cormorant-garamond';
+@import '@fontsource-variable/cormorant-garamond/wght-italic.css';
+@import '@fontsource-variable/manrope';
+@import 'tailwindcss';
+
+/* ═══════════════════════════════════════════════════════════════════════
+   SISTEMA DE DISEÑO — ALFON GARDA
+   ═══════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* Paleta "Earthy & Tactile" */
+  --color-ivory: #f8f1eb;     /* Parchment · fondo principal */
+  --color-warm: #f2e8dc;      /* Linen · superficies y secciones alternas */
+  --color-sand: #d1c7bd;      /* Dust Grey · líneas y fondos de imagen */
+  --color-stone: #787763;     /* Dusty Olive · acento, líneas y bordes (no para texto chico) */
+  --color-olive: #787763;     /* Dusty Olive · alias semántico del acento */
+  --color-muted: #5f5e4c;     /* Oliva profundo · texto secundario (AA: 5,9:1 sobre Parchment) */
+  --color-graphite: #57534a;  /* Stone Brown · texto de lectura (6,9:1) */
+  --color-ink: #33302a;       /* Stone Brown profundo · títulos y botones (11,8:1) */
+
+  /* Tipografías */
+  --font-display: 'Cormorant Garamond Variable', 'Cormorant Garamond', 'Times New Roman', serif;
+  --font-sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, sans-serif;
+
+  /* Escala editorial */
+  --text-display: clamp(2.75rem, 1.7rem + 3.9vw, 5.25rem);
+  --text-display--line-height: 0.98;
+  --text-display--letter-spacing: -0.02em;
+  --text-headline: clamp(2.1rem, 1.5rem + 2.6vw, 3.75rem);
+  --text-headline--line-height: 1.04;
+  --text-headline--letter-spacing: -0.015em;
+  --text-title: clamp(1.5rem, 1.25rem + 1vw, 2.125rem);
+  --text-title--line-height: 1.15;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-lead--line-height: 1.65;
+  --text-eyebrow: 0.6875rem;
+  --text-eyebrow--letter-spacing: 0.24em;
+
+  --ease-architect: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --container-page: 88rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-graphite);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    font-size: 1rem;
+    line-height: 1.7;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--color-graphite);
+    color: var(--color-warm);
+  }
+  :focus-visible {
+    outline: 1.5px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    color: var(--color-ink);
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  img { color: transparent; }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  /* Rótulo editorial: "01 — Proyectos" */
+  .eyebrow {
+    font-family: var(--font-sans);
+    font-size: var(--text-eyebrow);
+    letter-spacing: var(--text-eyebrow--letter-spacing);
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--color-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.9rem;
+  }
+  .eyebrow-rule::before {
+    content: '';
+    width: 2.25rem;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.6;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    line-height: 1;
+    /* Compensa el tracking final para centrar ópticamente */
+    margin-right: -0.34em;
+  }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-position: 0 100%;
+    background-repeat: no-repeat;
+    transition: background-size 0.45s var(--ease-architect);
+    padding-bottom: 2px;
+  }
+  .link-underline:hover,
+  .link-underline:focus-visible,
+  .link-underline[aria-current='page'] {
+    background-size: 100% 1px;
+  }
+
+  /* Botones */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 3rem;
+    padding: 0.85rem 1.6rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-ink);
+    transition:
+      background-color 0.35s var(--ease-architect),
+      color 0.35s var(--ease-architect),
+      border-color 0.35s var(--ease-architect);
+    cursor: pointer;
+  }
+  .btn svg { transition: transform 0.35s var(--ease-architect); }
+  .btn:hover svg { transform: translateX(4px); }
+  .btn-primary { background: var(--color-ink); color: var(--color-warm); }
+  .btn-primary:hover { background: var(--color-graphite); border-color: var(--color-graphite); }
+  .btn-ghost { background: transparent; color: var(--color-ink); }
+  .btn-ghost:hover { background: var(--color-ink); color: var(--color-warm); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* Campos de formulario */
+  .field-label {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.5rem;
+  }
+  .field {
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-stone);
+    padding: 0.7rem 0;
+    font-size: 1rem;
+    color: var(--color-ink);
+    border-radius: 0;
+    transition: border-color 0.3s var(--ease-architect);
+  }
+  .field:focus { outline: none; border-color: var(--color-ink); }
+  .field:focus-visible { outline: none; box-shadow: 0 1px 0 0 var(--color-ink); }
+  .field[aria-invalid='true'] { border-color: #8a3b2e; }
+  .field-error { color: #8a3b2e; font-size: 0.8125rem; margin-top: 0.4rem; }
+  select.field {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2333302A' stroke-width='1.5'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.2rem center;
+    padding-right: 1.75rem;
+  }
+  textarea.field { resize: vertical; min-height: 8rem; line-height: 1.6; }
+
+  /* Marca de contenido provisional (visible a propósito) */
+  .provisional {
+    position: relative;
+    outline: 1px dashed var(--color-stone);
+    outline-offset: 6px;
+  }
+  .provisional-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-sans);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-graphite);
+    background: var(--color-sand);
+    padding: 0.25rem 0.55rem;
+  }
+
+  /* Texto largo de proyectos */
+  .prose-editorial p + p { margin-top: 1.15em; }
+  .prose-editorial { font-size: 1.0625rem; line-height: 1.8; color: var(--color-graphite); }
+}
+
+/* ─── Animaciones ─────────────────────────────────────────────────────── */
+
+@layer utilities {
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 1s var(--ease-architect),
+      transform 1s var(--ease-architect);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .js [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+  }
+  .img-zoom img {
+    transition: transform 1.2s var(--ease-architect), filter 0.8s var(--ease-architect);
+  }
+  .img-zoom:hover img,
+  .img-zoom:focus-visible img {
+    transform: scale(1.035);
+  }
+}
+
+/* Transiciones entre páginas sin JavaScript (navegadores compatibles) */
+@view-transition {
+  navigation: auto;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: var(--ease-architect);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .js [data-reveal] { opacity: 1; transform: none; }
+  @view-transition { navigation: none; }
+}

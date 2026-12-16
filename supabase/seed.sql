@@ -1,0 +1,14 @@
+-- ════════════════════════════════════════════════════════════════════════
+-- seed.sql · Datos iniciales
+-- ════════════════════════════════════════════════════════════════════════
+-- No se cargan proyectos de ejemplo: el portfolio debe mostrar únicamente
+-- trabajos reales cargados por Alfon desde el panel (/admin).
+--
+-- Las categorías iniciales ya se crean en la migración 001.
+--
+-- Alta del administrador (ejecutar UNA vez, después de crear el usuario en
+-- Supabase → Authentication → Users → "Add user", con email y contraseña):
+--
+--   insert into public.admins (user_id)
+--   select id from auth.users where email = 'EMAIL_DE_ALFON'
+--   on conflict do nothing;

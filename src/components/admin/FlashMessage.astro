@@ -1,0 +1,20 @@
+---
+import { flashMessages } from '@/lib/admin';
+import Icon from '@/components/ui/Icon.astro';
+interface Props { ok?: string | null; error?: string | null }
+const ok = Astro.props.ok ?? Astro.url.searchParams.get('ok');
+const error = Astro.props.error ?? Astro.url.searchParams.get('error');
+const okText = ok ? (flashMessages[ok] ?? null) : null;
+const errorText = error ? (flashMessages[error] ?? decodeURIComponent(error).slice(0, 200)) : null;
+---
+
+{okText && (
+  <div role="status" class="mb-6 flex items-start gap-3 border border-sand bg-warm px-4 py-3 text-sm text-ink">
+    <Icon name="check" size={18} class="mt-0.5" /> {okText}
+  </div>
+)}
+{errorText && (
+  <div role="alert" class="mb-6 flex items-start gap-3 border border-[#8a3b2e]/40 bg-[#8a3b2e]/5 px-4 py-3 text-sm text-[#8a3b2e]">
+    <Icon name="alert-circle" size={18} class="mt-0.5" /> {errorText}
+  </div>
+)}

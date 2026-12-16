@@ -1,0 +1,123 @@
+---
+/**
+ * Iconos de Tabler (https://tabler.io/icons), insertados como SVG en línea:
+ * cero JavaScript y solo los iconos utilizados entran en el build.
+ * Para sumar un icono: importarlo abajo y agregarlo al mapa.
+ */
+import i_compass from '@tabler/icons/outline/compass.svg?raw';
+import i_home from '@tabler/icons/outline/home.svg?raw';
+import i_building_store from '@tabler/icons/outline/building-store.svg?raw';
+import i_armchair from '@tabler/icons/outline/armchair.svg?raw';
+import i_hammer from '@tabler/icons/outline/hammer.svg?raw';
+import i_helmet from '@tabler/icons/outline/helmet.svg?raw';
+import i_message_circle from '@tabler/icons/outline/message-circle.svg?raw';
+import i_brand_whatsapp from '@tabler/icons/outline/brand-whatsapp.svg?raw';
+import i_brand_instagram from '@tabler/icons/outline/brand-instagram.svg?raw';
+import i_mail from '@tabler/icons/outline/mail.svg?raw';
+import i_arrow_right from '@tabler/icons/outline/arrow-right.svg?raw';
+import i_arrow_up_right from '@tabler/icons/outline/arrow-up-right.svg?raw';
+import i_arrow_left from '@tabler/icons/outline/arrow-left.svg?raw';
+import i_map_pin from '@tabler/icons/outline/map-pin.svg?raw';
+import i_menu_2 from '@tabler/icons/outline/menu-2.svg?raw';
+import i_x from '@tabler/icons/outline/x.svg?raw';
+import i_chevron_left from '@tabler/icons/outline/chevron-left.svg?raw';
+import i_chevron_right from '@tabler/icons/outline/chevron-right.svg?raw';
+import i_arrows_maximize from '@tabler/icons/outline/arrows-maximize.svg?raw';
+import i_photo from '@tabler/icons/outline/photo.svg?raw';
+import i_upload from '@tabler/icons/outline/upload.svg?raw';
+import i_trash from '@tabler/icons/outline/trash.svg?raw';
+import i_eye from '@tabler/icons/outline/eye.svg?raw';
+import i_pencil from '@tabler/icons/outline/pencil.svg?raw';
+import i_star from '@tabler/icons/outline/star.svg?raw';
+import i_logout from '@tabler/icons/outline/logout.svg?raw';
+import i_layout_dashboard from '@tabler/icons/outline/layout-dashboard.svg?raw';
+import i_folders from '@tabler/icons/outline/folders.svg?raw';
+import i_tags from '@tabler/icons/outline/tags.svg?raw';
+import i_inbox from '@tabler/icons/outline/inbox.svg?raw';
+import i_plus from '@tabler/icons/outline/plus.svg?raw';
+import i_arrow_up from '@tabler/icons/outline/arrow-up.svg?raw';
+import i_arrow_down from '@tabler/icons/outline/arrow-down.svg?raw';
+import i_check from '@tabler/icons/outline/check.svg?raw';
+import i_alert_circle from '@tabler/icons/outline/alert-circle.svg?raw';
+import i_external_link from '@tabler/icons/outline/external-link.svg?raw';
+import i_loader_2 from '@tabler/icons/outline/loader-2.svg?raw';
+import i_ruler_measure from '@tabler/icons/outline/ruler-measure.svg?raw';
+import i_calendar from '@tabler/icons/outline/calendar.svg?raw';
+
+const icons = {
+  'compass': i_compass,
+  'home': i_home,
+  'building-store': i_building_store,
+  'armchair': i_armchair,
+  'hammer': i_hammer,
+  'helmet': i_helmet,
+  'message-circle': i_message_circle,
+  'brand-whatsapp': i_brand_whatsapp,
+  'brand-instagram': i_brand_instagram,
+  'mail': i_mail,
+  'arrow-right': i_arrow_right,
+  'arrow-up-right': i_arrow_up_right,
+  'arrow-left': i_arrow_left,
+  'map-pin': i_map_pin,
+  'menu-2': i_menu_2,
+  'x': i_x,
+  'chevron-left': i_chevron_left,
+  'chevron-right': i_chevron_right,
+  'arrows-maximize': i_arrows_maximize,
+  'photo': i_photo,
+  'upload': i_upload,
+  'trash': i_trash,
+  'eye': i_eye,
+  'pencil': i_pencil,
+  'star': i_star,
+  'logout': i_logout,
+  'layout-dashboard': i_layout_dashboard,
+  'folders': i_folders,
+  'tags': i_tags,
+  'inbox': i_inbox,
+  'plus': i_plus,
+  'arrow-up': i_arrow_up,
+  'arrow-down': i_arrow_down,
+  'check': i_check,
+  'alert-circle': i_alert_circle,
+  'external-link': i_external_link,
+  'loader-2': i_loader_2,
+  'ruler-measure': i_ruler_measure,
+  'calendar': i_calendar,
+} as const;
+
+export type IconName = keyof typeof icons;
+
+interface Props {
+  name: IconName;
+  size?: number;
+  stroke?: number;
+  class?: string;
+  label?: string;
+}
+
+const { name, size = 20, stroke = 1.25, class: className, label } = Astro.props;
+const raw = icons[name] as string;
+const inner = raw
+  .replace(/^[\s\S]*?<svg[^>]*>/, '')
+  .replace(/<\/svg>\s*$/, '')
+  .replace(/<path stroke="none" d="M0 0h24v24H0z" fill="none"\s*\/>/, '');
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width={stroke}
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class:list={['shrink-0', className]}
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  focusable="false"
+  set:html={inner}
+/>

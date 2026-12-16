@@ -1,0 +1,24 @@
+---
+import Icon from './ui/Icon.astro';
+interface Props { filtered?: boolean }
+const { filtered = false } = Astro.props;
+---
+
+<div class="border-y border-sand py-20 text-center" data-reveal>
+  <p class="eyebrow justify-center">Portfolio</p>
+  <p class="mx-auto mt-5 max-w-xl font-display text-title text-ink">
+    {filtered ? 'Todavía no hay proyectos publicados en esta categoría.' : 'Muy pronto, una selección de proyectos.'}
+  </p>
+  <p class="mx-auto mt-4 max-w-md text-muted">
+    {filtered
+      ? 'Explorá el resto del portfolio o escribinos para conocer trabajos similares.'
+      : 'Mientras tanto, podés contarnos tu idea y conversar sobre tu próximo proyecto.'}
+  </p>
+  <div class="mt-8 flex justify-center gap-6">
+    {filtered ? (
+      <a href="/proyectos" class="btn btn-ghost">Ver todos los proyectos</a>
+    ) : (
+      <a href="/contacto" class="btn btn-ghost">Hablemos <Icon name="arrow-right" size={16} stroke={1.5} /></a>
+    )}
+  </div>
+</div>

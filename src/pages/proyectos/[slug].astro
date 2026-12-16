@@ -1,0 +1,74 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import ProjectDetail from '@/components/ProjectDetail.astro';
+import NotFoundContent from '@/components/NotFoundContent.astro';
+import { getCategories, getProjectBySlug, getRelatedProjects, categoryName } from '@/lib/projects';
+import { projectSchema, truncate } from '@/lib/seo';
+import { site } from '@/config/site';
+import { PUBLIC_CACHE } from '@/lib/utils';
+import { SLUG_RE } from '@/lib/validations';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const found = SLUG_RE.test(slug) ? await getProjectBySlug(slug) : null;
+const project = found && found.status === 'published' ? found : null;
+
+if (!project) Astro.response.status = 404;
+
+const [categories, related] = project
+  ? await Promise.all([getCategories(), getRelatedProjects(project)])
+  : [[], []];
+const catName = project ? categoryName(categories, project.category) : null;
+
+const title = project
+  ? project.meta_title ||
+    [
+      [project.title, catName, project.location?.split(',')[0]],
+      [project.title, project.location?.split(',')[0]],
+      [project.title],
+    ]
+      .map((parts) => parts.filter(Boolean).join(' · '))
+      .find((t) => t.length <= 42) ||
+    project.title
+  : 'Página no encontrada';
+const description = project
+  ? project.meta_description ||
+    truncate(
+      project.summary ||
+        project.description ||
+        `${project.title}: proyecto de ${catName?.toLowerCase() ?? 'arquitectura'} de ${site.name}, arquitecta en ${site.location.city}, ${site.location.region}.`,
+      158,
+    )
+  : 'La página que buscás no existe o fue movida.';
+
+const breadcrumbs = project
+  ? [
+      { name: 'Inicio', path: '/' },
+      { name: 'Proyectos', path: '/proyectos' },
+      { name: project.title, path: `/proyectos/${project.slug}` },
+    ]
+  : [];
+
+Astro.response.headers.set('Cache-Control', project ? PUBLIC_CACHE : 'public, max-age=0, s-maxage=60');
+---
+
+{project ? (
+  <Layout
+    title={title}
+    description={description}
+    canonicalPath={`/proyectos/${project.slug}`}
+    type="article"
+    image={project.cover_image ? { src: project.cover_image, alt: project.cover_alt, width: project.cover_width, height: project.cover_height } : null}
+    breadcrumbs={breadcrumbs}
+    schema={[projectSchema(project, project.images, catName)]}
+    whatsappMessage={site.contact.whatsappProjectMessage(project.title)}
+    whatsappLabel={project.slug}
+  >
+    <ProjectDetail project={project} categories={categories} related={related} breadcrumbs={breadcrumbs} />
+  </Layout>
+) : (
+  <Layout title={title} description={description} noindex>
+    <NotFoundContent />
+  </Layout>
+)}

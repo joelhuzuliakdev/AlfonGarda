@@ -1,0 +1,108 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import PageHeader from '@/components/admin/PageHeader.astro';
+import ProjectForm from '@/components/admin/ProjectForm.astro';
+import ImageManager from '@/components/admin/ImageManager.astro';
+import StatusBadge from '@/components/admin/StatusBadge.astro';
+import FlashMessage from '@/components/admin/FlashMessage.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getCategories, getProjectById } from '@/lib/projects';
+import { saveProjectFromForm } from '@/lib/project-actions';
+import { isUuid, type FieldErrors, type ProjectInput } from '@/lib/validations';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase!;
+const id = Astro.params.id;
+if (!isUuid(id)) return Astro.redirect('/admin/proyectos?error=not-found');
+
+let errors: FieldErrors = {};
+let errorCode: string | null = null;
+let posted: ProjectInput | null = null;
+
+if (Astro.request.method === 'POST') {
+  const result = await saveProjectFromForm(supabase, await Astro.request.formData(), id);
+  if (result.ok) {
+    return Astro.redirect(`/admin/proyectos/${id}?ok=${result.values.status === 'published' ? 'published' : 'saved'}`, 303);
+  }
+  errors = result.errors;
+  errorCode = result.code ?? 'server';
+  posted = result.values;
+  Astro.response.status = 422;
+}
+
+const [project, categories] = await Promise.all([getProjectById(id, supabase), getCategories(supabase)]);
+if (!project) return Astro.redirect('/admin/proyectos?error=not-found');
+
+const values: ProjectInput = posted ?? {
+  title: project.title,
+  slug: project.slug,
+  summary: project.summary,
+  description: project.description,
+  process: project.process,
+  features: project.features,
+  category: project.category,
+  location: project.location,
+  year: project.year,
+  area: project.area,
+  featured: project.featured,
+  status: project.status,
+  meta_title: project.meta_title,
+  meta_description: project.meta_description,
+};
+---
+
+<AdminLayout title={`Editar: ${project.title}`}>
+  <a href="/admin/proyectos" class="mb-4 inline-flex items-center gap-2 text-sm text-muted hover:text-ink"><Icon name="arrow-left" size={16} /> Proyectos</a>
+  <PageHeader title={project.title}>
+    <StatusBadge status={project.status} />
+    <a href={`/admin/proyectos/${project.id}/vista-previa`} target="_blank" class="btn btn-ghost min-h-10 px-4 py-2"><Icon name="eye" size={16} /> Vista previa</a>
+    {project.status === 'published' && (
+      <a href={`/proyectos/${project.slug}`} target="_blank" rel="noopener" class="btn btn-ghost min-h-10 px-4 py-2"><Icon name="external-link" size={16} /> Ver en la web</a>
+    )}
+  </PageHeader>
+
+  {errorCode && <FlashMessage error={errorCode} ok={null} />}
+
+  {project.status === 'draft' && !project.cover_image && (
+    <p class="mb-8 border border-sand bg-warm p-4 text-sm">
+      <strong class="font-semibold">Para publicar:</strong> cargá fotografías más abajo y elegí una como portada.
+    </p>
+  )}
+
+  <div class="grid gap-12">
+    <ImageManager project={project} />
+
+    <section aria-labelledby="datos">
+      <h2 id="datos" class="mb-6 text-3xl">Información del proyecto</h2>
+      <ProjectForm
+        values={values}
+        errors={errors}
+        categories={categories}
+        mode="edit"
+        hasCover={Boolean(project.cover_image)}
+        currentStatus={project.status}
+      />
+    </section>
+
+    <section class="border border-[#8a3b2e]/30 p-6 md:p-8" aria-labelledby="zona-peligro">
+      <h2 id="zona-peligro" class="text-2xl">Publicación y eliminación</h2>
+      <div class="mt-5 flex flex-wrap gap-3">
+        {project.status === 'published' && (
+          <form method="post" action="/api/admin/projects">
+            <input type="hidden" name="_action" value="status" />
+            <input type="hidden" name="id" value={project.id} />
+            <input type="hidden" name="status" value="draft" />
+            <input type="hidden" name="back" value={`/admin/proyectos/${project.id}`} />
+            <button class="btn btn-ghost">Despublicar</button>
+          </form>
+        )}
+        <form method="post" action="/api/admin/projects" data-confirm={`¿Eliminar "${project.title}" y todas sus imágenes? Esta acción no se puede deshacer.`}>
+          <input type="hidden" name="_action" value="delete" />
+          <input type="hidden" name="id" value={project.id} />
+          <button class="btn border-[#8a3b2e] text-[#8a3b2e] hover:bg-[#8a3b2e] hover:text-warm"><Icon name="trash" size={16} /> Eliminar proyecto</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</AdminLayout>

@@ -1,0 +1,53 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ServicesSection from '@/components/ServicesSection.astro';
+import ProcessSection from '@/components/ProcessSection.astro';
+import ContactSection from '@/components/ContactSection.astro';
+import { services } from '@/config/content';
+import { site, absoluteUrl } from '@/config/site';
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Servicios', path: '/servicios' },
+];
+
+// Solo los servicios confirmados se declaran en datos estructurados.
+const confirmed = services.filter((s) => s.confirmed);
+const offerCatalog = confirmed.length
+  ? [
+      {
+        '@type': 'OfferCatalog',
+        '@id': `${site.url}/servicios#catalogo`,
+        name: `Servicios de arquitectura · ${site.name}`,
+        itemListElement: confirmed.map((s) => ({
+          '@type': 'Offer',
+          itemOffered: {
+            '@type': 'Service',
+            name: s.title,
+            description: s.description,
+            url: absoluteUrl(`/servicios#${s.slug}`),
+            areaServed: site.location.areaServed,
+            provider: { '@id': `${site.url}/#business` },
+          },
+        })),
+      },
+    ]
+  : [];
+---
+
+<Layout
+  title={`Servicios de arquitectura en ${site.location.city}, Córdoba`}
+  description={`Servicios de ${site.name}, arquitecta en ${site.location.city}: proyecto arquitectónico, viviendas, locales comerciales, diseño de interiores, remodelaciones, ampliaciones y dirección de obra en Córdoba.`}
+  breadcrumbs={breadcrumbs}
+  schema={offerCatalog}
+>
+  <div class="container-page pt-10 md:pt-14">
+    <Breadcrumbs items={breadcrumbs} />
+  </div>
+  <div class="mt-6">
+    <ServicesSection index="—" headingAs="h1" showLink={false} />
+  </div>
+  <ProcessSection index="—" />
+  <ContactSection index="—" title="Solicitar asesoramiento" />
+</Layout>

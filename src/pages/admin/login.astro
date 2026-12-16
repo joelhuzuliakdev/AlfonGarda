@@ -1,0 +1,48 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import FlashMessage from '@/components/admin/FlashMessage.astro';
+import Logo from '@/components/ui/Logo.astro';
+import Monogram from '@/components/ui/Monogram.astro';
+import { isSupabaseConfigured } from '@/lib/supabase';
+
+export const prerender = false;
+
+const next = Astro.url.searchParams.get('next') ?? '/admin';
+---
+
+<AdminLayout title="Iniciar sesión" bare>
+  <div class="grid min-h-dvh lg:grid-cols-2">
+    <div class="hidden flex-col justify-between bg-graphite p-12 text-ivory lg:flex">
+      <Monogram size={56} class="text-warm" />
+      <div>
+        <p class="font-display text-5xl leading-tight text-warm">Panel de administración</p>
+        <p class="mt-4 max-w-sm text-sand">Gestioná proyectos, fotografías y consultas de tu portfolio.</p>
+      </div>
+      <p class="text-xs uppercase tracking-[0.2em] text-sand">Acceso privado</p>
+    </div>
+    <div class="flex items-center justify-center px-6 py-16">
+      <div class="w-full max-w-sm">
+        <Logo withTagline />
+        <h1 class="mt-12 text-4xl">Iniciar sesión</h1>
+        <div class="mt-6"><FlashMessage /></div>
+        {!isSupabaseConfigured && (
+          <p class="mb-6 border border-sand bg-warm p-4 text-sm">Configurá <code>PUBLIC_SUPABASE_URL</code> y <code>PUBLIC_SUPABASE_ANON_KEY</code> para habilitar el acceso.</p>
+        )}
+        <form method="post" action="/api/auth/login" class="space-y-7">
+          <input type="hidden" name="next" value={next} />
+          <div>
+            <label for="email" class="field-label">Email</label>
+            <input id="email" name="email" type="email" class="field" required autocomplete="username" />
+          </div>
+          <div>
+            <label for="password" class="field-label">Contraseña</label>
+            <input id="password" name="password" type="password" class="field" required autocomplete="current-password" />
+          </div>
+          <button class="btn btn-primary w-full" disabled={!isSupabaseConfigured}>Ingresar</button>
+        </form>
+        <p class="mt-8 text-xs text-muted">¿Olvidaste tu contraseña? Podés restablecerla desde Supabase → Authentication → Users.</p>
+        <a href="/" class="mt-6 inline-block text-xs uppercase tracking-[0.16em] text-muted link-underline">← Volver al sitio</a>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

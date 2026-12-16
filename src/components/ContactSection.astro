@@ -1,0 +1,39 @@
+---
+import ContactForm from './ContactForm.astro';
+import ContactChannels from './ContactChannels.astro';
+
+interface Props {
+  index?: string;
+  headingAs?: 'h1' | 'h2';
+  projectSlug?: string;
+  projectTitle?: string;
+  whatsappMessage?: string;
+  title?: string;
+  text?: string;
+}
+const {
+  index = '05',
+  headingAs: H = 'h2',
+  projectSlug,
+  projectTitle,
+  whatsappMessage,
+  title = '¿Tenés un proyecto en mente?',
+  text = 'Hablemos sobre cómo convertir tus ideas en espacios.',
+} = Astro.props;
+---
+
+<section id="contacto" class="border-t border-sand py-24 md:py-32" aria-labelledby="contact-title">
+  <div class="container-page grid gap-16 lg:grid-cols-12 lg:gap-20">
+    <div class="lg:col-span-5" data-reveal>
+      <p class="eyebrow eyebrow-rule">{index !== '—' && <span class="text-ink">{index}</span>}<span>Contacto</span></p>
+      <H id="contact-title" class="mt-5 text-headline">{title}</H>
+      <p class="mt-6 max-w-md text-lead text-muted">{text}</p>
+      <div class="mt-12">
+        <ContactChannels message={whatsappMessage} trackLabel={projectSlug ? `proyecto:${projectSlug}` : 'contacto'} />
+      </div>
+    </div>
+    <div class="lg:col-span-7" data-reveal>
+      <ContactForm projectSlug={projectSlug} projectTitle={projectTitle} />
+    </div>
+  </div>
+</section>

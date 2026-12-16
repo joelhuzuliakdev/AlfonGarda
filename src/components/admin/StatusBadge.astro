@@ -1,0 +1,13 @@
+---
+interface Props { status: 'draft' | 'published' }
+const { status } = Astro.props;
+---
+<span
+  class:list={[
+    'inline-flex items-center gap-1.5 px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-[0.12em]',
+    status === 'published' ? 'bg-ink text-warm' : 'bg-sand text-graphite',
+  ]}
+>
+  <span class:list={['h-1.5 w-1.5 rounded-full', status === 'published' ? 'bg-warm' : 'bg-muted']}></span>
+  {status === 'published' ? 'Publicado' : 'Borrador'}
+</span>

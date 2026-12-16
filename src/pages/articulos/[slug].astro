@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { formatDate } from '@/lib/utils';
+import { absoluteUrl, site } from '@/config/site';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articulos', ({ data }) => !data.draft);
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const path = `/articulos/${article.id}`;
+const breadcrumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Artículos', path: '/articulos' },
+  { name: article.data.title, path },
+];
+const schema = {
+  '@type': 'Article',
+  headline: article.data.title,
+  description: article.data.description,
+  datePublished: article.data.date.toISOString(),
+  dateModified: (article.data.updated ?? article.data.date).toISOString(),
+  author: { '@id': `${site.url}/#person` },
+  mainEntityOfPage: absoluteUrl(path),
+  ...(article.data.cover ? { image: absoluteUrl(article.data.cover) } : {}),
+};
+---
+
+<Layout
+  title={article.data.title}
+  description={article.data.description}
+  type="article"
+  image={article.data.cover ? { src: article.data.cover, alt: article.data.coverAlt } : null}
+  breadcrumbs={breadcrumbs}
+  schema={[schema]}
+>
+  <article class="container-page pt-10 pb-28 md:pt-14">
+    <Breadcrumbs items={breadcrumbs} />
+    <header class="mx-auto mt-14 max-w-3xl">
+      <time datetime={article.data.date.toISOString()} class="eyebrow">{formatDate(article.data.date.toISOString())}</time>
+      <h1 class="mt-5 text-headline">{article.data.title}</h1>
+      <p class="mt-6 text-lead text-muted">{article.data.description}</p>
+    </header>
+    {article.data.cover && (
+      <img src={article.data.cover} alt={article.data.coverAlt ?? ''} class="mx-auto mt-14 aspect-[16/9] w-full max-w-5xl object-cover" width="1600" height="900" fetchpriority="high" />
+    )}
+    <div class="article-body prose-editorial mx-auto mt-14 max-w-3xl">
+      <Content />
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .article-body :global(h2) { font-size: var(--text-title); margin: 2.2em 0 0.6em; }
+  .article-body :global(h3) { font-size: 1.5rem; margin: 1.8em 0 0.5em; }
+  .article-body :global(ul) { list-style: disc; padding-left: 1.25rem; margin-top: 1em; }
+  .article-body :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .article-body :global(img) { margin: 2em 0; }
+</style>

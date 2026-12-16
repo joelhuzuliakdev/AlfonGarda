@@ -1,0 +1,232 @@
+---
+import type { ProjectDetail as Detail, ProjectCardData } from '@/lib/projects';
+import type { CategoryRow, ProjectImageRow } from '@/lib/database.types';
+import { categoryName, imageKindLabel } from '@/lib/projects';
+import { formatArea } from '@/lib/utils';
+import { site, whatsappUrl } from '@/config/site';
+import Breadcrumbs from './ui/Breadcrumbs.astro';
+import Icon from './ui/Icon.astro';
+import Lightbox from './Lightbox.astro';
+import ProjectCard from './ProjectCard.astro';
+import ContactSection from './ContactSection.astro';
+import type { Breadcrumb } from '@/lib/seo';
+
+interface Props {
+  project: Detail;
+  categories: CategoryRow[];
+  related?: ProjectCardData[];
+  breadcrumbs: Breadcrumb[];
+}
+const { project, categories, related = [], breadcrumbs } = Astro.props;
+
+const catName = categoryName(categories, project.category);
+const area = formatArea(project.area);
+const paragraphs = (text: string | null) => (text ? text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean) : []);
+const description = paragraphs(project.description);
+const processText = paragraphs(project.process);
+
+const byKind = (kind: ProjectImageRow['kind']) =>
+  project.images.filter((i) => i.kind === kind && i.image_url !== project.cover_image);
+const photos = byKind('photo');
+const renders = byKind('render');
+const plans = byKind('plan');
+
+const altFor = (img: ProjectImageRow) =>
+  img.alt_text || `${project.title} — ${imageKindLabel[img.kind].toLowerCase()}${project.location ? `, ${project.location}` : ''}`;
+
+const waMessage = site.contact.whatsappProjectMessage(project.title);
+const wa = whatsappUrl(waMessage);
+
+const facts = [
+  catName && { label: 'Categoría', value: catName },
+  project.location && { label: 'Ubicación', value: project.location },
+  project.year && { label: 'Año', value: String(project.year) },
+  area && { label: 'Superficie', value: area },
+].filter((f): f is { label: string; value: string } => Boolean(f));
+
+const coverAlt = project.cover_alt || `${project.title}${project.location ? `, ${project.location}` : ''} — ${site.name} ${site.profession}`;
+---
+
+<article>
+  <header class="container-page pt-10 md:pt-14">
+    <Breadcrumbs items={breadcrumbs} />
+    <div class="mt-12 grid gap-10 lg:grid-cols-12 lg:items-end">
+      <div class="lg:col-span-8">
+        {catName && <p class="eyebrow eyebrow-rule">{catName}</p>}
+        <h1 class="mt-5 text-display">{project.title}</h1>
+      </div>
+      {project.summary && <p class="text-lead text-muted lg:col-span-4">{project.summary}</p>}
+    </div>
+    {facts.length > 0 && (
+      <dl class="mt-12 grid grid-cols-2 border-t border-sand md:grid-cols-4">
+        {facts.map((f) => (
+          <div class="border-b border-sand py-5 pr-4">
+            <dt class="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted">{f.label}</dt>
+            <dd class="mt-1.5 font-display text-xl text-ink">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+    )}
+  </header>
+
+  {project.cover_image && (
+    <div class="container-page mt-12">
+      <button
+        type="button"
+        class="img-zoom group relative block w-full cursor-zoom-in overflow-hidden bg-sand"
+        data-lightbox
+        data-src={project.cover_image}
+        data-alt={coverAlt}
+        data-w={project.cover_width ?? undefined}
+        data-h={project.cover_height ?? undefined}
+        aria-label="Ampliar imagen principal"
+      >
+        <img
+          src={project.cover_image}
+          alt={coverAlt}
+          width={project.cover_width ?? 2000}
+          height={project.cover_height ?? 1333}
+          fetchpriority="high"
+          loading="eager"
+          decoding="async"
+          class="max-h-[88vh] w-full object-cover"
+        />
+        <span class="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center bg-warm/90 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+          <Icon name="arrows-maximize" size={18} />
+        </span>
+      </button>
+    </div>
+  )}
+
+  <div class="container-page grid gap-14 py-20 md:py-28 lg:grid-cols-12">
+    <div class="lg:col-span-7">
+      {description.length > 0 && (
+        <section aria-labelledby="concepto">
+          <h2 id="concepto" class="eyebrow eyebrow-rule font-sans">Concepto</h2>
+          <div class="prose-editorial mt-8">
+            {description.map((p) => <p>{p}</p>)}
+          </div>
+        </section>
+      )}
+      {project.features.length > 0 && (
+        <section class="mt-16" aria-labelledby="caracteristicas">
+          <h2 id="caracteristicas" class="eyebrow eyebrow-rule font-sans">Características principales</h2>
+          <ul class="mt-8 divide-y divide-sand border-y border-sand">
+            {project.features.map((f) => (
+              <li class="flex items-start gap-4 py-4"><Icon name="check" size={18} class="mt-1 text-muted" /> <span>{f}</span></li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+    <aside class="lg:col-span-4 lg:col-start-9">
+      <div class="border border-sand bg-warm p-8 lg:sticky lg:top-28">
+        <p class="font-display text-2xl leading-snug text-ink">¿Te gustaría un proyecto así?</p>
+        <p class="mt-3 text-sm text-muted">Contame tu idea y conversemos cómo llevarla a tu espacio.</p>
+        <div class="mt-6 flex flex-col gap-3">
+          {wa && (
+            <a href={wa} target="_blank" rel="noopener" class="btn btn-primary" data-track="project_inquiry_click" data-track-label={`whatsapp:${project.slug}`}>
+              <Icon name="brand-whatsapp" size={16} /> Consultar por este proyecto
+            </a>
+          )}
+          <a href="#contacto" class:list={['btn', wa ? 'btn-ghost' : 'btn-primary']} data-track="project_inquiry_click" data-track-label={`formulario:${project.slug}`}>
+            {wa ? 'Enviar consulta' : 'Consultar por este proyecto'}
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  {photos.length > 0 && (
+    <section class="container-page pb-20 md:pb-28" aria-labelledby="galeria">
+      <h2 id="galeria" class="eyebrow eyebrow-rule font-sans">Galería</h2>
+      <ul class="mt-10 grid gap-4 md:grid-cols-2 md:gap-6">
+        {photos.map((img, i) => {
+          const wide = i % 3 === 0 || (i === photos.length - 1 && i % 3 === 1);
+          return (
+          <li class:list={[wide && 'md:col-span-2']} data-reveal>
+            <button type="button" class="img-zoom block w-full cursor-zoom-in overflow-hidden bg-sand" data-lightbox data-src={img.image_url} data-alt={altFor(img)} data-w={img.width ?? undefined} data-h={img.height ?? undefined} aria-label={`Ampliar: ${altFor(img)}`}>
+              <img
+                src={img.image_url}
+                alt={altFor(img)}
+                width={img.width ?? 1600}
+                height={img.height ?? 1067}
+                loading="lazy"
+                decoding="async"
+                class:list={['w-full object-cover', wide ? 'aspect-[16/9]' : 'aspect-[4/5]']}
+              />
+            </button>
+          </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  {(renders.length > 0 || plans.length > 0) && (
+    <section class="border-t border-sand bg-warm py-20 md:py-28" aria-label="Renders y planos">
+      <div class="container-page space-y-20">
+        {[{ id: 'renders', title: 'Renders', list: renders }, { id: 'planos', title: 'Planos', list: plans }]
+          .filter((g) => g.list.length > 0)
+          .map((g) => (
+            <div>
+              <h2 id={g.id} class="eyebrow eyebrow-rule font-sans">{g.title}</h2>
+              <ul class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {g.list.map((img) => (
+                  <li data-reveal>
+                    <button type="button" class="img-zoom block w-full cursor-zoom-in overflow-hidden border border-sand bg-ivory" data-lightbox data-src={img.image_url} data-alt={altFor(img)} data-w={img.width ?? undefined} data-h={img.height ?? undefined} aria-label={`Ampliar: ${altFor(img)}`}>
+                      <img
+                        src={img.image_url}
+                        alt={altFor(img)}
+                        width={img.width ?? 1200}
+                        height={img.height ?? 900}
+                        loading="lazy"
+                        decoding="async"
+                        class:list={['aspect-[4/3] w-full', img.kind === 'plan' ? 'object-contain p-4' : 'object-cover']}
+                      />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+      </div>
+    </section>
+  )}
+
+  {processText.length > 0 && (
+    <section class="container-page grid gap-10 py-20 md:py-28 lg:grid-cols-12" aria-labelledby="proceso">
+      <h2 id="proceso" class="text-headline lg:col-span-4">El proceso</h2>
+      <div class="prose-editorial lg:col-span-7 lg:col-start-6">
+        {processText.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+  )}
+
+  <ContactSection
+    index="—"
+    title="Consultar por este proyecto"
+    text="¿Te gustaría algo similar para tu casa o tu espacio? Escribime y lo conversamos."
+    projectSlug={project.slug}
+    projectTitle={project.title}
+    whatsappMessage={waMessage}
+  />
+
+  {related.length > 0 && (
+    <section class="border-t border-sand py-24" aria-labelledby="relacionados">
+      <div class="container-page">
+        <div class="flex items-end justify-between gap-6">
+          <h2 id="relacionados" class="text-headline">Otros proyectos</h2>
+          <a href="/proyectos" class="link-underline hidden text-[0.75rem] font-semibold uppercase tracking-[0.18em] sm:inline">Ver portfolio</a>
+        </div>
+        <div class="mt-12 grid gap-12 md:grid-cols-2 md:gap-16">
+          {related.map((p) => (
+            <ProjectCard project={p} categoryName={categoryName(categories, p.category)} aspect="landscape" />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</article>
+
+<Lightbox />

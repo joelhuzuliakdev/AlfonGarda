@@ -1,0 +1,137 @@
+---
+import { site, whatsappUrl } from '@/config/site';
+import Logo from './ui/Logo.astro';
+import Icon from './ui/Icon.astro';
+
+const current = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+const wa = whatsappUrl();
+---
+
+<header
+  id="site-header"
+  class="group/header sticky top-0 z-40 border-b border-transparent bg-ivory/0 transition-[background-color,border-color,backdrop-filter] duration-500 data-[scrolled=true]:border-sand data-[scrolled=true]:bg-ivory/90 data-[scrolled=true]:backdrop-blur-md"
+>
+  <div class="container-page flex h-18 items-center justify-between gap-6 md:h-20">
+    <a href="/" class="relative z-10 py-2" aria-label={`${site.brand} — Inicio`}>
+      <Logo />
+    </a>
+
+    <nav aria-label="Navegación principal" class="hidden lg:block">
+      <ul class="flex items-center gap-9">
+        {site.nav.slice(1).map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class="link-underline text-[0.75rem] font-semibold uppercase tracking-[0.2em] text-graphite hover:text-ink"
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-3">
+      {wa ? (
+        <a
+          href={wa}
+          target="_blank"
+          rel="noopener"
+          class="btn btn-ghost hidden min-h-10 px-4 py-2 text-[0.6875rem] sm:inline-flex"
+          data-track="whatsapp_click"
+          data-track-label="header"
+        >
+          <Icon name="brand-whatsapp" size={16} />
+          <span>Consultar</span>
+        </a>
+      ) : (
+        <a href="/contacto" class="btn btn-ghost hidden min-h-10 px-4 py-2 text-[0.6875rem] sm:inline-flex lg:hidden xl:inline-flex">
+          Solicitar asesoramiento
+        </a>
+      )}
+      <button
+        type="button"
+        class="-mr-2 inline-flex h-11 w-11 items-center justify-center text-ink lg:hidden"
+        aria-label="Abrir menú"
+        aria-controls="mobile-menu"
+        aria-expanded="false"
+        data-menu-open
+      >
+        <Icon name="menu-2" size={26} stroke={1.1} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<dialog
+  id="mobile-menu"
+  aria-label="Menú"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-ivory p-0 text-ink backdrop:bg-ink/20 open:flex open:flex-col"
+>
+  <div class="container-page flex h-18 items-center justify-between">
+    <Logo />
+    <button type="button" class="-mr-2 inline-flex h-11 w-11 items-center justify-center" aria-label="Cerrar menú" data-menu-close>
+      <Icon name="x" size={26} stroke={1.1} />
+    </button>
+  </div>
+  <nav aria-label="Navegación móvil" class="container-page flex flex-1 flex-col justify-center pb-16">
+    <ul class="space-y-2">
+      {site.nav.map((item, i) => (
+        <li class="menu-item" style={`--i:${i}`}>
+          <a
+            href={item.href}
+            class="group flex items-baseline gap-5 py-2 font-display text-[2.6rem] leading-tight"
+            aria-current={isActive(item.href) ? 'page' : undefined}
+          >
+            <span class="font-sans text-[0.6875rem] font-semibold tracking-[0.2em] text-muted">0{i + 1}</span>
+            <span class="link-underline">{item.label}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-12 flex items-center gap-2 text-sm text-muted">
+      <Icon name="map-pin" size={16} />
+      {site.location.label}
+    </p>
+  </nav>
+</dialog>
+
+<style>
+  .h-18 { height: 4.5rem; }
+  dialog[open] .menu-item {
+    animation: menu-in 0.6s var(--ease-architect) both;
+    animation-delay: calc(var(--i) * 55ms + 80ms);
+  }
+  @keyframes menu-in {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
+</style>
+
+<script>
+  const header = document.getElementById('site-header');
+  const dialog = document.getElementById('mobile-menu') as HTMLDialogElement | null;
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+
+  const onScroll = () => header?.setAttribute('data-scrolled', String(window.scrollY > 12));
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+
+  openBtn?.addEventListener('click', () => {
+    dialog?.showModal();
+    openBtn.setAttribute('aria-expanded', 'true');
+    document.documentElement.style.overflow = 'hidden';
+  });
+  const close = () => dialog?.close();
+  closeBtn?.addEventListener('click', close);
+  dialog?.addEventListener('close', () => {
+    openBtn?.setAttribute('aria-expanded', 'false');
+    document.documentElement.style.overflow = '';
+    openBtn?.focus();
+  });
+  dialog?.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
+  window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && close());
+</script>

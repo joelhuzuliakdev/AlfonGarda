@@ -1,0 +1,51 @@
+---
+import type { ProjectCardData } from '@/lib/projects';
+import Icon from './ui/Icon.astro';
+import { pad2 } from '@/lib/utils';
+
+interface Props {
+  project: ProjectCardData;
+  categoryName?: string | null;
+  index?: number;
+  aspect?: 'portrait' | 'landscape';
+  eager?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { project, categoryName, index, aspect = 'portrait', eager = false, headingLevel: H = 'h3' } = Astro.props;
+const meta = [categoryName, project.location, project.year].filter(Boolean).join(' · ');
+const alt = project.cover_alt || `${project.title}${project.location ? `, ${project.location}` : ''}`;
+---
+
+<article class="group" data-reveal>
+  <a href={`/proyectos/${project.slug}`} class="img-zoom block focus-visible:outline-offset-8" aria-label={`Ver proyecto ${project.title}`}>
+    <div class:list={['relative overflow-hidden bg-sand', aspect === 'portrait' ? 'aspect-[4/5]' : 'aspect-[4/3]']}>
+      {project.cover_image ? (
+        <img
+          src={project.cover_image}
+          alt={alt}
+          width={project.cover_width ?? 1200}
+          height={project.cover_height ?? 1500}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          class="absolute inset-0 h-full w-full object-cover"
+        />
+      ) : (
+        <div class="absolute inset-0 flex items-center justify-center text-muted">
+          <Icon name="photo" size={32} stroke={1} />
+        </div>
+      )}
+      <span class="absolute right-4 bottom-4 inline-flex h-11 w-11 items-center justify-center bg-warm text-ink opacity-0 transition-all duration-500 group-hover:opacity-100 group-focus-within:opacity-100">
+        <Icon name="arrow-up-right" size={18} stroke={1.4} />
+      </span>
+    </div>
+    <div class="mt-5 flex items-start gap-5">
+      {index !== undefined && (
+        <span class="mt-2 font-sans text-[0.6875rem] font-semibold tracking-[0.2em] text-muted">{pad2(index + 1)}</span>
+      )}
+      <div class="min-w-0">
+        <H class="text-title transition-colors group-hover:text-graphite">{project.title}</H>
+        {meta && <p class="mt-2 text-[0.75rem] font-medium uppercase tracking-[0.16em] text-muted">{meta}</p>}
+      </div>
+    </div>
+  </a>
+</article>

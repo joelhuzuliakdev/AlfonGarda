@@ -1,0 +1,38 @@
+---
+import type { CategoryRow } from '@/lib/database.types';
+interface Props {
+  categories: CategoryRow[];
+  active: string | null;
+  counts: Record<string, number>;
+}
+const { categories, active, counts } = Astro.props;
+const visible = categories.filter((c) => (counts[c.slug] ?? 0) > 0 || c.slug === active);
+---
+
+{visible.length > 0 && (
+  <nav aria-label="Filtrar proyectos por categoría" class="-mx-5 overflow-x-auto px-5 md:mx-0 md:px-0">
+    <ul class="flex min-w-max items-center gap-7 border-b border-sand pb-4">
+      <li>
+        <a
+          href="/proyectos"
+          class="link-underline text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-muted hover:text-ink aria-[current=page]:text-ink"
+          aria-current={!active ? 'page' : undefined}
+        >
+          Todos
+        </a>
+      </li>
+      {visible.map((c) => (
+        <li>
+          <a
+            href={`/proyectos?categoria=${c.slug}`}
+            class="link-underline text-[0.75rem] font-semibold uppercase tracking-[0.18em] text-muted hover:text-ink aria-[current=page]:text-ink"
+            aria-current={active === c.slug ? 'page' : undefined}
+          >
+            {c.name}
+            <sup class="ml-0.5 text-[0.6rem] tracking-normal">{counts[c.slug] ?? 0}</sup>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}

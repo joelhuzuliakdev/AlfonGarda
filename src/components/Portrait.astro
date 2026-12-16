@@ -1,0 +1,25 @@
+---
+import { about } from '@/config/content';
+import { site } from '@/config/site';
+import Monogram from './ui/Monogram.astro';
+interface Props { eager?: boolean; class?: string }
+const { eager = false, class: className } = Astro.props;
+const p = about.portrait;
+---
+
+<figure class:list={['relative', className]}>
+  <div class="relative aspect-[4/5] overflow-hidden bg-sand">
+    {p ? (
+      <img src={p.src} alt={p.alt} width={p.width} height={p.height} loading={eager ? 'eager' : 'lazy'} decoding="async" class="absolute inset-0 h-full w-full object-cover" />
+    ) : (
+      <div class="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-warm text-muted">
+        <Monogram size={84} class="text-stone" />
+        <span class="provisional-badge">Fotografía profesional pendiente</span>
+      </div>
+    )}
+  </div>
+  <figcaption class="mt-4 flex items-center justify-between text-xs uppercase tracking-[0.18em] text-muted">
+    <span>{site.name}</span>
+    <span>{site.profession}</span>
+  </figcaption>
+</figure>

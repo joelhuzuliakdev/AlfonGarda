@@ -1,0 +1,83 @@
+---
+/**
+ * Ilustración arquitectónica provisional (alzado de trazo fino).
+ * Se muestra SOLO mientras no exista una fotografía real de portada:
+ * marcar un proyecto como "Destacado" en el panel o definir site.hero.image.
+ */
+const grid = Array.from({ length: 21 }, (_, i) => i * 40);
+const mullions = [240, 300, 360];
+const slats = Array.from({ length: 9 }, (_, i) => 548 + i * 6);
+---
+
+<svg viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice" class="h-full w-full" role="img" aria-labelledby="hero-drawing-title">
+  <title id="hero-drawing-title">Ilustración provisional: alzado de una vivienda contemporánea</title>
+  <rect width="800" height="1000" fill="#F2E8DC" />
+  <g stroke="#D1C7BD" stroke-width="0.6" opacity="0.8">
+    {grid.map((x) => <line x1={x} y1="0" x2={x} y2="1000" />)}
+    {Array.from({ length: 26 }, (_, i) => i * 40).map((y) => <line x1="0" y1={y} x2="800" y2={y} />)}
+  </g>
+
+  <!-- Sol -->
+  <circle cx="640" cy="200" r="54" fill="none" stroke="#787763" stroke-width="0.8" />
+  <circle cx="640" cy="200" r="3" fill="#787763" />
+
+  <g fill="none" stroke="#33302A" stroke-width="1.1" stroke-linejoin="miter">
+    <!-- Losa superior en voladizo -->
+    <rect x="236" y="368" width="490" height="12" fill="#F8F1EB" />
+    <!-- Volumen superior -->
+    <rect x="262" y="380" width="440" height="140" fill="#F2E8DC" />
+    <rect x="300" y="414" width="364" height="70" fill="#D1C7BD" />
+    {[391, 482, 573].map((x) => <line x1={x} y1="414" x2={x} y2="484" />)}
+    <!-- Sombra bajo voladizo -->
+    <rect x="604" y="520" width="98" height="260" fill="#D1C7BD" stroke="none" opacity="0.7" />
+    <line x1="694" y1="520" x2="694" y2="780" stroke-width="2" />
+    <!-- Volumen inferior -->
+    <rect x="140" y="520" width="464" height="260" fill="#F8F1EB" />
+    <rect x="180" y="580" width="240" height="200" fill="#D1C7BD" />
+    {mullions.map((x) => <line x1={x} y1="580" x2={x} y2="780" />)}
+    <line x1="180" y1="640" x2="420" y2="640" stroke-width="0.6" />
+    <!-- Acceso -->
+    <rect x="456" y="636" width="64" height="144" fill="#F8F1EB" />
+    <line x1="508" y1="704" x2="508" y2="716" stroke-width="1.6" />
+  </g>
+  <!-- Revestimiento de listones -->
+  <g stroke="#33302A" stroke-width="0.6">
+    {slats.map((x) => <line x1={x} y1="540" x2={x} y2="780" />)}
+  </g>
+
+  <!-- Árbol -->
+  <g fill="#787763" fill-opacity="0.12" stroke="#787763" stroke-width="1">
+    <line x1="92" y1="780" x2="92" y2="640" />
+    <line x1="92" y1="700" x2="70" y2="672" />
+    <circle cx="92" cy="600" r="58" />
+    <circle cx="64" cy="626" r="34" />
+    <circle cx="122" cy="618" r="38" />
+  </g>
+
+  <!-- Terreno -->
+  <line x1="40" y1="780" x2="760" y2="780" stroke="#33302A" stroke-width="1.6" />
+  <g stroke="#5F5E4C" stroke-width="0.6">
+    {Array.from({ length: 24 }, (_, i) => 52 + i * 30).map((x) => (
+      <line x1={x} y1="780" x2={x - 14} y2="796" />
+    ))}
+  </g>
+
+  <!-- Cotas -->
+  <g stroke="#5F5E4C" stroke-width="0.7" fill="none">
+    <line x1="140" y1="840" x2="726" y2="840" />
+    {[140, 262, 604, 726].map((x) => (
+      <>
+        <line x1={x} y1="830" x2={x} y2="850" />
+        <line x1={x - 5} y1="845" x2={x + 5} y2="835" stroke-width="1.2" />
+      </>
+    ))}
+    <line x1="770" y1="368" x2="770" y2="780" />
+    {[368, 520, 780].map((y) => (
+      <>
+        <line x1="760" y1={y} x2="780" y2={y} />
+        <line x1="765" y1={y + 5} x2="775" y2={y - 5} stroke-width="1.2" />
+      </>
+    ))}
+  </g>
+
+</svg>

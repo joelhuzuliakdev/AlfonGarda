@@ -1,0 +1,80 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import PageHeader from '@/components/admin/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { formatDate } from '@/lib/utils';
+import { site } from '@/config/site';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase!;
+const filter = Astro.url.searchParams.get('estado');
+const status = filter === 'read' || filter === 'archived' ? filter : filter === 'todas' ? null : 'new';
+
+let query = supabase.from('inquiries').select('*').order('created_at', { ascending: false }).limit(200);
+if (status) query = query.eq('status', status);
+const { data: inquiries } = await query;
+
+const tabs = [
+  { label: 'Nuevas', value: 'new', href: '/admin/consultas' },
+  { label: 'Leídas', value: 'read', href: '/admin/consultas?estado=read' },
+  { label: 'Archivadas', value: 'archived', href: '/admin/consultas?estado=archived' },
+  { label: 'Todas', value: null, href: '/admin/consultas?estado=todas' },
+];
+const here = tabs.find((t) => t.value === status)?.href ?? '/admin/consultas';
+---
+
+<AdminLayout title="Consultas">
+  <PageHeader title="Consultas" description="Mensajes recibidos desde el formulario de contacto." />
+
+  <nav aria-label="Filtrar consultas" class="mb-6 flex gap-6 border-b border-sand text-sm">
+    {tabs.map((t) => (
+      <a href={t.href} class:list={['-mb-px border-b pb-3', status === t.value ? 'border-ink text-ink' : 'border-transparent text-muted hover:text-ink']} aria-current={status === t.value ? 'page' : undefined}>{t.label}</a>
+    ))}
+  </nav>
+
+  {(inquiries ?? []).length === 0 ? (
+    <p class="border border-dashed border-stone p-12 text-center text-muted">No hay consultas en esta sección.</p>
+  ) : (
+    <ul class="space-y-4">
+      {(inquiries ?? []).map((q) => (
+        <li class="border border-sand bg-warm">
+          <details open={q.status === 'new'}>
+            <summary class="flex cursor-pointer flex-wrap items-center justify-between gap-3 p-5">
+              <span>
+                <span class="font-medium text-ink">{q.name}</span>
+                <span class="ml-2 text-sm text-muted">{q.project_type}{q.project_location ? ` · ${q.project_location}` : ''}</span>
+              </span>
+              <span class="text-xs text-muted">{formatDate(q.created_at, true)}</span>
+            </summary>
+            <div class="border-t border-sand p-5">
+              <dl class="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
+                <div><dt class="inline text-muted">Email: </dt><dd class="inline"><a href={`mailto:${q.email}`} class="underline">{q.email}</a></dd></div>
+                {q.phone && <div><dt class="inline text-muted">Teléfono: </dt><dd class="inline"><a href={`tel:${q.phone.replace(/[^\d+]/g, '')}`} class="underline">{q.phone}</a></dd></div>}
+                {q.budget && <div><dt class="inline text-muted">Presupuesto: </dt><dd class="inline">{q.budget}</dd></div>}
+                {q.project_slug && <div><dt class="inline text-muted">Proyecto consultado: </dt><dd class="inline"><a href={`/proyectos/${q.project_slug}`} target="_blank" class="underline">{q.project_slug}</a></dd></div>}
+                {q.source_page && <div><dt class="inline text-muted">Página: </dt><dd class="inline">{q.source_page}</dd></div>}
+              </dl>
+              <p class="mt-5 whitespace-pre-wrap">{q.message}</p>
+              <div class="mt-6 flex flex-wrap gap-2">
+                <a href={`mailto:${q.email}?subject=${encodeURIComponent(`Tu consulta a ${site.name}`)}`} class="inline-flex h-9 items-center gap-1.5 border border-ink px-3 text-xs hover:bg-ink hover:text-warm"><Icon name="mail" size={15} /> Responder</a>
+                {(['new', 'read', 'archived'] as const).filter((s) => s !== q.status).map((s) => (
+                  <form method="post" action="/api/admin/inquiries">
+                    <input type="hidden" name="id" value={q.id} /><input type="hidden" name="status" value={s} /><input type="hidden" name="back" value={here} />
+                    <button class="inline-flex h-9 items-center border border-sand px-3 text-xs hover:border-ink">
+                      {s === 'new' ? 'Marcar como nueva' : s === 'read' ? 'Marcar como leída' : 'Archivar'}
+                    </button>
+                  </form>
+                ))}
+                <form method="post" action="/api/admin/inquiries" class="ml-auto" data-confirm="¿Eliminar esta consulta?">
+                  <input type="hidden" name="_action" value="delete" /><input type="hidden" name="id" value={q.id} /><input type="hidden" name="back" value={here} />
+                  <button class="inline-flex h-9 w-9 items-center justify-center border border-sand text-[#8a3b2e] hover:border-[#8a3b2e]" aria-label="Eliminar consulta"><Icon name="trash" size={15} /></button>
+                </form>
+              </div>
+            </div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  )}
+</AdminLayout>

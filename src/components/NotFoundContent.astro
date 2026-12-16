@@ -1,0 +1,13 @@
+---
+import Icon from './ui/Icon.astro';
+---
+
+<section class="container-page flex min-h-[70vh] flex-col justify-center py-24">
+  <p class="eyebrow eyebrow-rule">Error 404</p>
+  <h1 class="mt-6 max-w-3xl text-display">Este espacio todavía no fue proyectado.</h1>
+  <p class="mt-8 max-w-lg text-lead text-muted">La página que buscás no existe o fue movida. Te invitamos a recorrer los proyectos o volver al inicio.</p>
+  <div class="mt-12 flex flex-wrap gap-4">
+    <a href="/proyectos" class="btn btn-primary">Ver proyectos <Icon name="arrow-right" size={16} stroke={1.5} /></a>
+    <a href="/" class="btn btn-ghost">Volver al inicio</a>
+  </div>
+</section>

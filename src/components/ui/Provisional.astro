@@ -1,0 +1,17 @@
+---
+/**
+ * Marca visible de contenido provisional. Se muestra mientras el dato
+ * no haya sido confirmado por la arquitecta (ver src/config/content.ts).
+ */
+interface Props { active?: boolean; label?: string; class?: string }
+const { active = true, label = 'Contenido provisional', class: className } = Astro.props;
+---
+
+{active ? (
+  <div class:list={['provisional', className]} data-provisional>
+    <span class="provisional-badge mb-3" title="Pendiente de confirmación por la arquitecta">{label}</span>
+    <slot />
+  </div>
+) : (
+  <div class={className}><slot /></div>
+)}

@@ -1,0 +1,28 @@
+---
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import ContactSection from '@/components/ContactSection.astro';
+import { site } from '@/config/site';
+
+// SSR para poder mostrar el resultado del envío sin JavaScript (?enviado=ok)
+export const prerender = false;
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Contacto', path: '/contacto' },
+];
+---
+
+<Layout
+  title={`Contacto · Arquitecta en ${site.location.city}, Córdoba`}
+  description={`Contactá a ${site.name}, arquitecta en ${site.location.city}, ${site.location.region}. Consultas por viviendas, remodelaciones, ampliaciones, locales comerciales y diseño de interiores.`}
+  pageType="ContactPage"
+  breadcrumbs={breadcrumbs}
+>
+  <div class="container-page pt-10 md:pt-14">
+    <Breadcrumbs items={breadcrumbs} />
+  </div>
+  <div class="[&>section]:border-t-0">
+    <ContactSection index="—" headingAs="h1" />
+  </div>
+</Layout>

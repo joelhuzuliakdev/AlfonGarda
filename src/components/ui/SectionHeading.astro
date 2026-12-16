@@ -1,0 +1,20 @@
+---
+interface Props {
+  index?: string;
+  eyebrow: string;
+  title: string;
+  as?: 'h1' | 'h2';
+  class?: string;
+  align?: 'left' | 'center';
+}
+const { index, eyebrow, title, as: Tag = 'h2', class: className, align = 'left' } = Astro.props;
+---
+
+<header class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', className]} data-reveal>
+  <p class:list={['eyebrow', align === 'left' && 'eyebrow-rule']}>
+    {index && index !== '—' && <span class="text-ink">{index}</span>}
+    <span>{eyebrow}</span>
+  </p>
+  <Tag class="mt-5 text-headline">{title}</Tag>
+  <slot />
+</header>

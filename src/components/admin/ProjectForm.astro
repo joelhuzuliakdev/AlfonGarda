@@ -1,0 +1,181 @@
+---
+import type { CategoryRow } from '@/lib/database.types';
+import type { FieldErrors, ProjectInput } from '@/lib/validations';
+import { site } from '@/config/site';
+
+interface Props {
+  values: ProjectInput;
+  errors: FieldErrors;
+  categories: CategoryRow[];
+  mode: 'create' | 'edit';
+  hasCover?: boolean;
+  currentStatus?: 'draft' | 'published';
+}
+const { values: v, errors, categories, mode, hasCover = false, currentStatus = 'draft' } = Astro.props;
+
+const err = (name: string) => errors[name];
+const inv = (name: string) => (errors[name] ? 'true' : undefined);
+---
+
+<form method="post" class="space-y-10" data-project-form novalidate>
+  <input type="hidden" name="status" value={currentStatus} />
+
+  <fieldset class="grid gap-8 border border-sand bg-warm p-6 md:grid-cols-2 md:p-8">
+    <legend class="px-2 font-display text-2xl text-ink">Información principal</legend>
+
+    <div class="md:col-span-2">
+      <label for="title" class="field-label">Nombre del proyecto *</label>
+      <input id="title" name="title" class="field text-lg" required maxlength="140" value={v.title} aria-invalid={inv('title')} data-title />
+      {err('title') && <p class="field-error">{err('title')}</p>}
+    </div>
+
+    <div class="md:col-span-2">
+      <label for="slug" class="field-label">URL (slug) *</label>
+      <div class="flex items-baseline gap-1">
+        <span class="text-sm text-muted">{site.url.replace(/^https?:\/\//, '')}/proyectos/</span>
+        <input id="slug" name="slug" class="field" maxlength="100" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={v.slug} aria-invalid={inv('slug')} aria-describedby="slug-help" data-slug data-touched={v.slug ? 'true' : 'false'} />
+      </div>
+      <p id="slug-help" class="mt-1 text-xs text-muted">Se genera automáticamente. Solo minúsculas, números y guiones. Evitá cambiarla después de publicar.</p>
+      {err('slug') && <p class="field-error">{err('slug')}</p>}
+    </div>
+
+    <div>
+      <label for="category" class="field-label">Categoría</label>
+      <select id="category" name="category" class="field" aria-invalid={inv('category')}>
+        <option value="">Sin categoría</option>
+        {categories.map((c) => <option value={c.slug} selected={v.category === c.slug}>{c.name}</option>)}
+      </select>
+      {err('category') && <p class="field-error">{err('category')}</p>}
+      <p class="mt-1 text-xs text-muted"><a href="/admin/categorias" class="underline">Gestionar categorías</a></p>
+    </div>
+
+    <div>
+      <label for="location" class="field-label">Ubicación</label>
+      <input id="location" name="location" class="field" maxlength="120" value={v.location ?? ''} placeholder="Ej: Río Segundo, Córdoba" />
+    </div>
+
+    <div>
+      <label for="year" class="field-label">Año</label>
+      <input id="year" name="year" type="number" inputmode="numeric" min="1950" max="2100" class="field" value={v.year ?? ''} aria-invalid={inv('year')} />
+      {err('year') && <p class="field-error">{err('year')}</p>}
+    </div>
+
+    <div>
+      <label for="area" class="field-label">Superficie (m²)</label>
+      <input id="area" name="area" type="text" inputmode="decimal" class="field" value={v.area ?? ''} aria-invalid={inv('area')} placeholder="Ej: 180" />
+      {err('area') && <p class="field-error">{err('area')}</p>}
+    </div>
+
+    <div class="md:col-span-2">
+      <label class="inline-flex cursor-pointer items-center gap-3 text-sm">
+        <input type="checkbox" name="featured" checked={v.featured} class="h-4 w-4 accent-[#33302A]" />
+        Destacar en la portada (su imagen principal se usa en el inicio)
+      </label>
+    </div>
+  </fieldset>
+
+  <fieldset class="space-y-8 border border-sand bg-warm p-6 md:p-8">
+    <legend class="px-2 font-display text-2xl text-ink">Textos</legend>
+    <div>
+      <label for="summary" class="field-label">Descripción breve <span class="normal-case tracking-normal">(tarjetas y resumen · máx. 320)</span></label>
+      <textarea id="summary" name="summary" class="field min-h-20" maxlength="320" rows="2" data-count="320">{v.summary ?? ''}</textarea>
+    </div>
+    <div>
+      <label for="description" class="field-label">Descripción conceptual</label>
+      <textarea id="description" name="description" class="field" maxlength="8000" rows="8" aria-describedby="paragraph-help">{v.description ?? ''}</textarea>
+      <p id="paragraph-help" class="mt-1 text-xs text-muted">Dejá una línea en blanco para separar párrafos.</p>
+    </div>
+    <div>
+      <label for="process" class="field-label">Descripción del proceso</label>
+      <textarea id="process" name="process" class="field" maxlength="8000" rows="6">{v.process ?? ''}</textarea>
+    </div>
+    <div>
+      <label for="features" class="field-label">Características principales <span class="normal-case tracking-normal">(una por línea)</span></label>
+      <textarea id="features" name="features" class="field" rows="5" placeholder={'Ej:\nAberturas de piso a techo\nGalería integrada al jardín'}>{v.features.join('\n')}</textarea>
+    </div>
+  </fieldset>
+
+  <fieldset class="space-y-8 border border-sand bg-warm p-6 md:p-8">
+    <legend class="px-2 font-display text-2xl text-ink">SEO</legend>
+    <p class="text-sm text-muted">Opcional. Si los dejás vacíos, se generan automáticamente con el nombre, la categoría, la ubicación y la descripción breve.</p>
+    <div>
+      <label for="meta_title" class="field-label">Meta title <span class="normal-case tracking-normal">(máx. 70)</span></label>
+      <input id="meta_title" name="meta_title" class="field" maxlength="70" value={v.meta_title ?? ''} data-count="70" data-seo-title />
+    </div>
+    <div>
+      <label for="meta_description" class="field-label">Meta description <span class="normal-case tracking-normal">(máx. 170)</span></label>
+      <textarea id="meta_description" name="meta_description" class="field min-h-20" maxlength="170" rows="2" data-count="170" data-seo-desc>{v.meta_description ?? ''}</textarea>
+    </div>
+    <div class="border border-sand bg-white p-5" aria-hidden="true">
+      <p class="text-xs text-muted">Vista previa en Google</p>
+      <p class="mt-2 truncate text-xs text-[#4d5156]">{site.url.replace(/^https?:\/\//, '')} › proyectos › <span data-seo-preview-slug>{v.slug}</span></p>
+      <p class="mt-1 truncate text-lg text-[#1a0dab]" data-seo-preview-title>{v.meta_title || v.title || 'Nombre del proyecto'}</p>
+      <p class="mt-1 line-clamp-2 text-sm text-[#4d5156]" data-seo-preview-desc>{v.meta_description || v.summary || 'Descripción del proyecto…'}</p>
+    </div>
+  </fieldset>
+
+  <div class="sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-end gap-3 border-t border-sand bg-ivory/95 px-5 py-4 backdrop-blur md:-mx-10 md:px-10">
+    {mode === 'create' ? (
+      <button name="intent" value="draft" class="btn btn-primary">Guardar y cargar fotografías</button>
+    ) : currentStatus === 'published' ? (
+      <button name="intent" value="publish" class="btn btn-primary">Guardar cambios</button>
+    ) : (
+      <>
+        <button name="intent" value="draft" class="btn btn-ghost">Guardar borrador</button>
+        <button name="intent" value="publish" class="btn btn-primary" disabled={!hasCover} title={hasCover ? undefined : 'Cargá fotografías y elegí una portada para publicar'}>
+          Guardar y publicar
+        </button>
+      </>
+    )}
+  </div>
+</form>
+
+<script>
+  import { slugify } from '@/lib/utils';
+  const form = document.querySelector<HTMLFormElement>('[data-project-form]');
+  if (form) {
+    const title = form.querySelector<HTMLInputElement>('[data-title]')!;
+    const slug = form.querySelector<HTMLInputElement>('[data-slug]')!;
+    const seoTitle = form.querySelector<HTMLInputElement>('[data-seo-title]')!;
+    const seoDesc = form.querySelector<HTMLTextAreaElement>('[data-seo-desc]')!;
+    const summary = form.querySelector<HTMLTextAreaElement>('#summary')!;
+    const pTitle = form.querySelector<HTMLElement>('[data-seo-preview-title]')!;
+    const pDesc = form.querySelector<HTMLElement>('[data-seo-preview-desc]')!;
+    const pSlug = form.querySelector<HTMLElement>('[data-seo-preview-slug]')!;
+
+    const refresh = () => {
+      pTitle.textContent = seoTitle.value || title.value || 'Nombre del proyecto';
+      pDesc.textContent = seoDesc.value || summary.value || 'Descripción del proyecto…';
+      pSlug.textContent = slug.value;
+    };
+    title.addEventListener('input', () => {
+      if (slug.dataset.touched !== 'true') slug.value = slugify(title.value);
+      refresh();
+    });
+    slug.addEventListener('input', () => {
+      slug.dataset.touched = 'true';
+      refresh();
+    });
+    [seoTitle, seoDesc, summary].forEach((el) => el.addEventListener('input', refresh));
+
+    // Contadores de caracteres
+    form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[data-count]').forEach((el) => {
+      const max = Number(el.dataset.count);
+      const out = document.createElement('p');
+      out.className = 'mt-1 text-right text-xs text-muted';
+      out.setAttribute('aria-live', 'polite');
+      el.insertAdjacentElement('afterend', out);
+      const update = () => (out.textContent = `${el.value.length} / ${max}`);
+      update();
+      el.addEventListener('input', update);
+    });
+
+    // Aviso de cambios sin guardar
+    let dirty = false;
+    form.addEventListener('input', () => (dirty = true));
+    form.addEventListener('submit', () => (dirty = false));
+    window.addEventListener('beforeunload', (e) => {
+      if (dirty) e.preventDefault();
+    });
+  }
+</script>

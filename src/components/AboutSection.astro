@@ -1,0 +1,30 @@
+---
+import { about } from '@/config/content';
+import { site } from '@/config/site';
+import Portrait from './Portrait.astro';
+import Provisional from './ui/Provisional.astro';
+import Icon from './ui/Icon.astro';
+---
+
+<section class="py-24 md:py-36" aria-labelledby="about-title">
+  <div class="container-page grid gap-14 lg:grid-cols-12 lg:gap-20">
+    <div class="lg:col-span-5" data-reveal>
+      <Portrait />
+    </div>
+    <div class="flex flex-col justify-center lg:col-span-6 lg:col-start-7">
+      <p class="eyebrow eyebrow-rule" data-reveal><span class="text-ink">02</span> Sobre mí</p>
+      <h2 id="about-title" class="mt-5 text-headline" data-reveal>
+        {site.name}, <em class="text-olive italic">{site.profession.toLowerCase()}</em> en {site.location.city}.
+      </h2>
+      <Provisional active={about.intro.provisional} class="mt-8" >
+        <p class="text-lead text-graphite" data-reveal>{about.intro.text}</p>
+      </Provisional>
+      <Provisional active={about.philosophy.provisional} class="mt-8">
+        <p class="text-muted" data-reveal>{about.philosophy.text}</p>
+      </Provisional>
+      <div class="mt-10" data-reveal>
+        <a href="/sobre-mi" class="btn btn-ghost">Conocer más <Icon name="arrow-right" size={16} stroke={1.5} /></a>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,38 @@
+---
+import { site, whatsappUrl, instagramUrl, emailUrl } from '@/config/site';
+import Icon from './ui/Icon.astro';
+interface Props { message?: string; trackLabel?: string }
+const { message, trackLabel = 'contacto' } = Astro.props;
+const wa = whatsappUrl(message);
+---
+
+<ul class="divide-y divide-sand border-y border-sand">
+  {wa && (
+    <li>
+      <a href={wa} target="_blank" rel="noopener" class="group flex items-center justify-between gap-4 py-5" data-track="whatsapp_click" data-track-label={trackLabel}>
+        <span class="flex items-center gap-4"><Icon name="brand-whatsapp" size={22} stroke={1.2} /><span><span class="block text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted">WhatsApp</span><span class="text-ink">Escribime directamente</span></span></span>
+        <Icon name="arrow-up-right" size={18} class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+      </a>
+    </li>
+  )}
+  {instagramUrl && (
+    <li>
+      <a href={instagramUrl} target="_blank" rel="noopener me" class="group flex items-center justify-between gap-4 py-5" data-track="instagram_click" data-track-label={trackLabel}>
+        <span class="flex items-center gap-4"><Icon name="brand-instagram" size={22} stroke={1.2} /><span><span class="block text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted">Instagram</span><span class="text-ink">@{site.contact.instagram}</span></span></span>
+        <Icon name="arrow-up-right" size={18} class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+      </a>
+    </li>
+  )}
+  {emailUrl && (
+    <li>
+      <a href={emailUrl} class="group flex items-center justify-between gap-4 py-5" data-track="email_click" data-track-label={trackLabel}>
+        <span class="flex items-center gap-4"><Icon name="mail" size={22} stroke={1.2} /><span><span class="block text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted">Correo</span><span class="break-all text-ink">{site.contact.email}</span></span></span>
+        <Icon name="arrow-up-right" size={18} class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
+      </a>
+    </li>
+  )}
+  <li class="flex items-center gap-4 py-5">
+    <Icon name="map-pin" size={22} stroke={1.2} />
+    <span><span class="block text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted">Ubicación</span><span class="text-ink">{site.location.label}</span></span>
+  </li>
+</ul>

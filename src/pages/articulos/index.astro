@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '@/layouts/Layout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { formatDate } from '@/lib/utils';
+
+const articles = (await getCollection('articulos', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime(),
+);
+const breadcrumbs = [
+  { name: 'Inicio', path: '/' },
+  { name: 'Artículos', path: '/articulos' },
+];
+---
+
+<Layout
+  title="Artículos sobre arquitectura y diseño"
+  description="Artículos sobre diseño arquitectónico, construcción de viviendas, remodelaciones e interiores en Río Segundo y Córdoba."
+  breadcrumbs={breadcrumbs}
+  noindex={articles.length === 0}
+>
+  <section class="container-page pt-10 pb-28 md:pt-14">
+    <Breadcrumbs items={breadcrumbs} />
+    <p class="eyebrow eyebrow-rule mt-12">Journal</p>
+    <h1 class="mt-5 text-display">Artículos</h1>
+    {articles.length === 0 ? (
+      <p class="mt-10 max-w-lg text-lead text-muted">Próximamente, artículos sobre arquitectura, diseño y obra.</p>
+    ) : (
+      <ul class="mt-16 divide-y divide-sand border-y border-sand">
+        {articles.map((a) => (
+          <li>
+            <a href={`/articulos/${a.id}`} class="group grid gap-3 py-8 md:grid-cols-12 md:items-baseline">
+              <time datetime={a.data.date.toISOString()} class="text-xs uppercase tracking-[0.18em] text-muted md:col-span-2">{formatDate(a.data.date.toISOString())}</time>
+              <h2 class="text-title group-hover:text-graphite md:col-span-6">{a.data.title}</h2>
+              <p class="text-sm text-muted md:col-span-4">{a.data.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+</Layout>

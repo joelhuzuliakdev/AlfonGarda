@@ -1,0 +1,82 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import PageHeader from '@/components/admin/PageHeader.astro';
+import StatusBadge from '@/components/admin/StatusBadge.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { formatDate } from '@/lib/utils';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase!;
+const count = (status?: 'draft' | 'published') => {
+  let q = supabase.from('projects').select('id', { count: 'exact', head: true });
+  if (status) q = q.eq('status', status);
+  return q;
+};
+
+const [total, published, drafts, latest, newInquiries] = await Promise.all([
+  count(),
+  count('published'),
+  count('draft'),
+  supabase.from('projects').select('id,title,slug,status,cover_image,updated_at,created_at').order('created_at', { ascending: false }).limit(5),
+  supabase.from('inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+]);
+
+const stats = [
+  { label: 'Proyectos', value: total.count ?? 0, href: '/admin/proyectos' },
+  { label: 'Publicados', value: published.count ?? 0, href: '/admin/proyectos?estado=published' },
+  { label: 'Borradores', value: drafts.count ?? 0, href: '/admin/proyectos?estado=draft' },
+  { label: 'Consultas nuevas', value: newInquiries.count ?? 0, href: '/admin/consultas' },
+];
+---
+
+<AdminLayout title="Dashboard">
+  <PageHeader title="Hola, Alfon" description="Resumen de tu portfolio.">
+    <a href="/admin/proyectos/nuevo" class="btn btn-primary"><Icon name="plus" size={16} /> Nuevo proyecto</a>
+  </PageHeader>
+
+  <ul class="grid grid-cols-2 gap-px border border-sand bg-sand lg:grid-cols-4">
+    {stats.map((s) => (
+      <li class="bg-warm">
+        <a href={s.href} class="block p-6 transition-colors hover:bg-ivory">
+          <p class="text-[0.6875rem] font-semibold uppercase tracking-[0.16em] text-muted">{s.label}</p>
+          <p class="mt-3 font-display text-5xl text-ink">{s.value}</p>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <section class="mt-12">
+    <div class="mb-4 flex items-center justify-between">
+      <h2 class="text-2xl">Últimos proyectos</h2>
+      <a href="/admin/proyectos" class="text-sm link-underline">Ver todos</a>
+    </div>
+    {(latest.data ?? []).length === 0 ? (
+      <div class="border border-dashed border-stone p-10 text-center">
+        <p class="text-muted">Todavía no cargaste proyectos.</p>
+        <a href="/admin/proyectos/nuevo" class="btn btn-ghost mt-5">Crear el primero</a>
+      </div>
+    ) : (
+      <ul class="divide-y divide-sand border-y border-sand">
+        {(latest.data ?? []).map((p) => (
+          <li class="flex items-center gap-4 py-3">
+            <div class="h-14 w-14 shrink-0 overflow-hidden bg-sand">
+              {p.cover_image ? <img src={p.cover_image} alt="" class="h-full w-full object-cover" loading="lazy" width="56" height="56" /> : <div class="flex h-full items-center justify-center text-muted"><Icon name="photo" size={18} /></div>}
+            </div>
+            <div class="min-w-0 flex-1">
+              <a href={`/admin/proyectos/${p.id}`} class="block truncate font-medium text-ink hover:underline">{p.title}</a>
+              <p class="text-xs text-muted">Creado el {formatDate(p.created_at)}</p>
+            </div>
+            <StatusBadge status={p.status} />
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+
+  <section class="mt-12 grid gap-4 md:grid-cols-3">
+    <a href="/admin/proyectos/nuevo" class="flex items-center gap-4 border border-sand bg-warm p-5 hover:border-ink"><Icon name="plus" size={22} /> <span>Crear proyecto</span></a>
+    <a href="/admin/categorias" class="flex items-center gap-4 border border-sand bg-warm p-5 hover:border-ink"><Icon name="tags" size={22} /> <span>Gestionar categorías</span></a>
+    <a href="/admin/consultas" class="flex items-center gap-4 border border-sand bg-warm p-5 hover:border-ink"><Icon name="inbox" size={22} /> <span>Ver consultas</span></a>
+  </section>
+</AdminLayout>

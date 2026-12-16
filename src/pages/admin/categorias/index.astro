@@ -1,0 +1,56 @@
+---
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import PageHeader from '@/components/admin/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import { getCategories } from '@/lib/projects';
+
+export const prerender = false;
+
+const supabase = Astro.locals.supabase!;
+const [categories, { data: usage }] = await Promise.all([
+  getCategories(supabase),
+  supabase.from('projects').select('category'),
+]);
+const counts = (usage ?? []).reduce<Record<string, number>>((acc, r) => {
+  if (r.category) acc[r.category] = (acc[r.category] ?? 0) + 1;
+  return acc;
+}, {});
+---
+
+<AdminLayout title="Categorías">
+  <PageHeader title="Categorías" description="Organizan el portfolio y los filtros de la página de proyectos. Solo se muestran al público las que tienen proyectos publicados." />
+
+  <section class="border border-sand bg-warm p-6">
+    <h2 class="text-2xl">Nueva categoría</h2>
+    <form method="post" action="/api/admin/categories" class="mt-5 grid items-end gap-5 md:grid-cols-[1fr_1fr_6rem_auto]">
+      <input type="hidden" name="_action" value="save" />
+      <div><label for="new-name" class="field-label">Nombre</label><input id="new-name" name="name" class="field" required minlength="2" maxlength="60" /></div>
+      <div><label for="new-slug" class="field-label">Identificador (opcional)</label><input id="new-slug" name="slug" class="field" maxlength="60" placeholder="se genera automáticamente" /></div>
+      <div><label for="new-order" class="field-label">Orden</label><input id="new-order" name="display_order" type="number" class="field" value={categories.length + 1} /></div>
+      <button class="btn btn-primary"><Icon name="plus" size={16} /> Agregar</button>
+    </form>
+  </section>
+
+  <ul class="mt-10 divide-y divide-sand border-y border-sand">
+    {categories.map((c) => (
+      <li class="py-4">
+        <div class="grid items-end gap-4 md:grid-cols-[1fr_1fr_6rem_auto_auto]">
+          <form method="post" action="/api/admin/categories" class="contents" id={`cat-${c.slug}`}>
+            <input type="hidden" name="_action" value="save" />
+            <input type="hidden" name="original_slug" value={c.slug} />
+            <div><label class="field-label" for={`n-${c.slug}`}>Nombre</label><input id={`n-${c.slug}`} name="name" class="field" value={c.name} required minlength="2" maxlength="60" /></div>
+            <div><label class="field-label" for={`s-${c.slug}`}>Identificador</label><input id={`s-${c.slug}`} name="slug" class="field" value={c.slug} maxlength="60" /></div>
+            <div><label class="field-label" for={`o-${c.slug}`}>Orden</label><input id={`o-${c.slug}`} name="display_order" type="number" class="field" value={c.display_order} /></div>
+            <button class="inline-flex h-10 items-center border border-ink px-4 text-xs hover:bg-ink hover:text-warm">Guardar</button>
+          </form>
+          <form method="post" action="/api/admin/categories" data-confirm={`¿Eliminar la categoría "${c.name}"? ${counts[c.slug] ? `${counts[c.slug]} proyecto(s) quedarán sin categoría.` : ''}`}>
+            <input type="hidden" name="_action" value="delete" />
+            <input type="hidden" name="original_slug" value={c.slug} />
+            <button class="inline-flex h-10 w-10 items-center justify-center border border-sand text-[#8a3b2e] hover:border-[#8a3b2e]" aria-label={`Eliminar ${c.name}`}><Icon name="trash" size={16} /></button>
+          </form>
+        </div>
+        <p class="mt-2 text-xs text-muted">{counts[c.slug] ?? 0} proyecto(s)</p>
+      </li>
+    ))}
+  </ul>
+</AdminLayout>

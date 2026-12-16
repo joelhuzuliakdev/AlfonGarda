@@ -1,0 +1,20 @@
+---
+import type { Breadcrumb } from '@/lib/seo';
+interface Props { items: Breadcrumb[]; class?: string }
+const { items, class: className } = Astro.props;
+---
+
+<nav aria-label="Ruta de navegación" class={className}>
+  <ol class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-muted">
+    {items.map((item, i) => (
+      <li class="flex items-center gap-3">
+        {i > 0 && <span aria-hidden="true" class="h-px w-4 bg-stone" />}
+        {i < items.length - 1 ? (
+          <a href={item.path} class="link-underline hover:text-ink">{item.name}</a>
+        ) : (
+          <span aria-current="page" class="text-ink">{item.name}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

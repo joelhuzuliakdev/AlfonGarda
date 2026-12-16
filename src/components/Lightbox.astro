@@ -1,0 +1,95 @@
+---
+import Icon from './ui/Icon.astro';
+---
+
+<dialog
+  id="lightbox"
+  aria-label="Visor de imágenes"
+  class="m-0 h-dvh max-h-none w-full max-w-none bg-ink/97 p-0 text-warm backdrop:bg-ink/90 open:flex open:flex-col"
+>
+  <div class="flex items-center justify-between px-5 py-4 md:px-8">
+    <p class="text-[0.6875rem] font-semibold tracking-[0.2em] text-sand" aria-live="polite" data-lb-counter></p>
+    <button type="button" class="inline-flex h-11 w-11 items-center justify-center hover:text-sand" aria-label="Cerrar visor" data-lb-close>
+      <Icon name="x" size={26} stroke={1.1} />
+    </button>
+  </div>
+  <figure class="relative flex min-h-0 flex-1 flex-col items-center justify-center px-4 md:px-20">
+    <img data-lb-img alt="" class="max-h-full max-w-full object-contain select-none" decoding="async" />
+    <figcaption class="mt-4 min-h-6 max-w-2xl text-center text-sm text-sand" data-lb-caption></figcaption>
+    <button type="button" class="absolute top-1/2 left-2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center hover:text-sand md:left-6" aria-label="Imagen anterior" data-lb-prev>
+      <Icon name="chevron-left" size={30} stroke={1} />
+    </button>
+    <button type="button" class="absolute top-1/2 right-2 inline-flex h-12 w-12 -translate-y-1/2 items-center justify-center hover:text-sand md:right-6" aria-label="Imagen siguiente" data-lb-next>
+      <Icon name="chevron-right" size={30} stroke={1} />
+    </button>
+  </figure>
+  <div class="h-6"></div>
+</dialog>
+
+<style>
+  .bg-ink\/97 { background-color: rgb(46 43 38 / 0.97); }
+</style>
+
+<script>
+  const dialog = document.getElementById('lightbox') as HTMLDialogElement | null;
+  const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-lightbox]'));
+
+  if (dialog && triggers.length) {
+    const img = dialog.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const caption = dialog.querySelector<HTMLElement>('[data-lb-caption]')!;
+    const counter = dialog.querySelector<HTMLElement>('[data-lb-counter]')!;
+    const prev = dialog.querySelector<HTMLButtonElement>('[data-lb-prev]')!;
+    const next = dialog.querySelector<HTMLButtonElement>('[data-lb-next]')!;
+    let current = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (index: number) => {
+      current = (index + triggers.length) % triggers.length;
+      const t = triggers[current];
+      img.src = t.dataset.src!;
+      img.alt = t.dataset.alt ?? '';
+      if (t.dataset.w) img.width = Number(t.dataset.w);
+      if (t.dataset.h) img.height = Number(t.dataset.h);
+      caption.textContent = t.dataset.caption ?? t.dataset.alt ?? '';
+      counter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(triggers.length).padStart(2, '0')}`;
+      // Precarga de la siguiente
+      const n = triggers[(current + 1) % triggers.length];
+      if (n?.dataset.src) new Image().src = n.dataset.src;
+    };
+
+    const single = triggers.length < 2;
+    prev.hidden = single;
+    next.hidden = single;
+
+    triggers.forEach((t, i) =>
+      t.addEventListener('click', () => {
+        opener = t;
+        show(i);
+        dialog.showModal();
+        document.documentElement.style.overflow = 'hidden';
+      }),
+    );
+    prev.addEventListener('click', () => show(current - 1));
+    next.addEventListener('click', () => show(current + 1));
+    dialog.querySelector('[data-lb-close]')!.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      document.documentElement.style.overflow = '';
+      img.removeAttribute('src');
+      opener?.focus();
+    });
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(current - 1);
+      if (e.key === 'ArrowRight') show(current + 1);
+    });
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog) dialog.close();
+    });
+
+    let startX = 0;
+    dialog.addEventListener('touchstart', (e) => (startX = e.touches[0].clientX), { passive: true });
+    dialog.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50 && !single) show(dx > 0 ? current - 1 : current + 1);
+    });
+  }
+</script>
