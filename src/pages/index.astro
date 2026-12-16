@@ -5,6 +5,7 @@ import SectionHeading from '@/components/ui/SectionHeading.astro';
 import ProjectGrid from '@/components/ProjectGrid.astro';
 import EmptyProjects from '@/components/EmptyProjects.astro';
 import AboutSection from '@/components/AboutSection.astro';
+import ModelSection from '@/components/ModelSection.astro';
 import ServicesSection from '@/components/ServicesSection.astro';
 import ProcessSection from '@/components/ProcessSection.astro';
 import ContactSection from '@/components/ContactSection.astro';
@@ -50,6 +51,7 @@ Astro.response.headers.set('Cache-Control', PUBLIC_CACHE);
     </div>
   </section>
 
+  <ModelSection />
   <AboutSection />
   <ServicesSection limit={6} />
   <ProcessSection />

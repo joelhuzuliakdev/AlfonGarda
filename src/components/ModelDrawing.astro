@@ -1,0 +1,95 @@
+---
+/**
+ * Dibujo isométrico de maqueta (SVG).
+ * Volúmenes "de cartón" sobre una base de maqueta, con árboles en oliva.
+ * Cero imágenes y cero JavaScript: se genera al compilar.
+ */
+interface Props { fade?: boolean; class?: string; crop?: boolean }
+const { fade = true, class: className, crop = false } = Astro.props;
+// crop: encuadra solo la maqueta (celular)
+const viewBox = crop ? '420 90 1000 680' : '0 0 1400 760';
+const uid = crop ? 'm' : 'd'; // ids únicos si hay dos dibujos en la página
+
+const C = { top: '#F8F1EB', front: '#EBE1D4', side: '#D9CFC3', line: '#57534A', board: '#E4D9CB', boardSide: '#C9BEB1' };
+const COS = Math.cos(Math.PI / 6);
+const SIN = Math.sin(Math.PI / 6);
+const U = 26; // escala
+const OX = 640;
+const OY = 250;
+
+const iso = (x: number, y: number, z: number) => [OX + (x - y) * COS * U, OY + (x + y) * SIN * U - z * U];
+const pts = (list: number[][]) => list.map(([x, y, z]) => iso(x, y, z).map((n) => n.toFixed(1)).join(',')).join(' ');
+
+interface Box { x: number; y: number; z: number; w: number; d: number; h: number; tone?: 'board' }
+function faces(b: Box) {
+    const { x, y, z, w, d, h } = b;
+    const board = b.tone === 'board';
+    return [
+        { fill: board ? C.board : C.top, p: pts([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]) },
+        { fill: board ? C.boardSide : C.front, p: pts([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]]) },
+        { fill: board ? C.boardSide : C.side, p: pts([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]]) },
+    ];
+}
+
+// Base de maqueta
+const base: Box = { x: -2, y: -2, z: -0.6, w: 26, d: 18, h: 0.6, tone: 'board' };
+// Composición: vivienda con volumen en voladizo, estudio, muros y galería
+const boxes: Box[] = [
+  { x: 2, y: 3, z: 0, w: 9, d: 6, h: 3 },      // volumen principal
+  { x: 11, y: 4, z: 0, w: 5, d: 4, h: 2.2 },   // estudio
+  { x: 4, y: 2, z: 3, w: 9, d: 5, h: 2.6 },    // volumen superior en voladizo
+  { x: 3.6, y: 1.6, z: 5.6, w: 9.8, d: 5.8, h: 0.25 }, // losa
+  { x: 17, y: 3, z: 0, w: 0.3, d: 9, h: 1.6 }, // muro medianero
+  { x: 2, y: 10.5, z: 0, w: 14, d: 0.3, h: 1 }, // muro bajo
+  { x: 12.5, y: 9, z: 0, w: 3.5, d: 1.4, h: 0.15 }, // deck
+].sort((a, b) => a.x + a.y + a.z - (b.x + b.y + b.z));
+
+// Aberturas (paños oscuros en las caras visibles)
+const windows = [
+    pts([[3, 9, 0.3], [8, 9, 0.3], [8, 9, 2.6], [3, 9, 2.6]]),
+    pts([[5, 7, 3.6], [12, 7, 3.6], [12, 7, 5.0], [5, 7, 5.0]]),
+    pts([[16, 5, 0.3], [16, 7.5, 0.3], [16, 7.5, 1.8], [16, 5, 1.8]]),
+];
+
+// Árboles (esferas en oliva) y grilla de la base
+const trees = [
+    [19.5, 12, 1.6, 1.1], [21, 6, 1.9, 1.3], [0, 12.5, 1.4, 0.9], [8, 13.5, 1.5, 1], [20, 0.5, 1.5, 1],
+].map(([x, y, z, r]) => ({ trunk: [iso(x, y, 0), iso(x, y, z)], c: iso(x, y, z + r * 0.6), r: r * U }));
+const grid = [
+  ...Array.from({ length: 13 }, (_, i) => [[-2 + i * 2, -2, 0], [-2 + i * 2, 16, 0]]),
+  ...Array.from({ length: 10 }, (_, i) => [[-2, -2 + i * 2, 0], [24, -2 + i * 2, 0]]),
+].map(([a, b]) => [iso(a[0], a[1], a[2]), iso(b[0], b[1], b[2])]);
+---
+
+<svg viewBox={viewBox} preserveAspectRatio={crop ? "xMidYMid meet" : "xMaxYMid slice"} class:list={["h-full w-full", className]} aria-hidden="true">
+    <defs>
+        <linearGradient id={`model-fade-${uid}`} x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#E9DFD3" stop-opacity="1" />
+        <stop offset="0.38" stop-color="#E9DFD3" stop-opacity="0.92" />
+        <stop offset="0.62" stop-color="#E9DFD3" stop-opacity="0" />
+        </linearGradient>
+        <filter id={`model-shadow-${uid}`} x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="14" />
+        </filter>
+    </defs>
+    <g transform="translate(110 20)">
+        <!-- sombra de la base -->
+        <polygon points={pts([[-1.4, -1.2, -0.6], [24.6, -1.2, -0.6], [24.8, 16.8, -0.6], [-1.2, 16.8, -0.6]])} fill="#57534A" opacity="0.18" filter={`url(#model-shadow-${uid})`} transform="translate(18 26)" />
+        {faces(base).map((f) => <polygon points={f.p} fill={f.fill} stroke={C.line} stroke-width="0.6" stroke-opacity="0.5" />)}
+        <g stroke="#B9AEA1" stroke-width="0.5" opacity="0.7">
+        {grid.map(([a, b]) => <line x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} />)}
+        </g>
+        {boxes.map((b) => faces(b).map((f) => (
+        <polygon points={f.p} fill={f.fill} stroke={C.line} stroke-width="0.8" stroke-opacity="0.65" stroke-linejoin="round" />
+        )))}
+        {windows.map((w) => <polygon points={w} fill="#57534A" opacity="0.55" />)}
+        {trees.map((t) => (
+        <g>
+            <line x1={t.trunk[0][0]} y1={t.trunk[0][1]} x2={t.trunk[1][0]} y2={t.c[1] + t.r * 0.8} stroke="#5F5E4C" stroke-width="1.4" />
+            <circle cx={t.c[0]} cy={t.c[1]} r={t.r} fill="#787763" fill-opacity="0.94" stroke="#5F5E4C" stroke-width="0.8" />
+            <circle cx={t.c[0] - t.r * 0.3} cy={t.c[1] - t.r * 0.35} r={t.r * 0.35} fill="#F8F1EB" fill-opacity="0.18" />
+        </g>
+        ))}
+    </g>
+    {fade && <rect width="1400" height="760" fill={`url(#model-fade-${uid})`} />}
+</svg>

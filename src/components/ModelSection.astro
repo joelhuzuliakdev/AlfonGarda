@@ -1,0 +1,46 @@
+---
+/**
+ * Sección visual con fondo de maqueta arquitectónica.
+ * Textos y foto opcional en src/config/content.ts → modelBanner.
+ */
+import { modelBanner } from '@/config/content';
+import ModelDrawing from './ModelDrawing.astro';
+import Icon from './ui/Icon.astro';
+const img = modelBanner.image;
+---
+
+<section class="relative overflow-hidden border-y border-sand bg-[#E9DFD3]" aria-labelledby="model-title">
+    <!-- Fondo (tablet y escritorio) -->
+    <div class="absolute inset-0 hidden md:block" aria-hidden="true">
+        {img ? (
+        <>
+            <img src={img.src} alt="" width={img.width} height={img.height} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+            <div class="absolute inset-0 bg-gradient-to-r from-[#E9DFD3] via-[#E9DFD3]/85 to-transparent"></div>
+        </>
+        ) : (
+        <ModelDrawing />
+        )}
+    </div>
+
+    <div class="relative container-page flex items-center pt-20 pb-10 md:min-h-[40rem] md:py-32">
+        <div class="max-w-xl" data-reveal>
+        <p class="eyebrow eyebrow-rule">{modelBanner.eyebrow}</p>
+        <h2 id="model-title" class="mt-6 text-display">{modelBanner.title}</h2>
+        <p class="mt-8 max-w-md text-lead text-graphite">{modelBanner.text}</p>
+        {modelBanner.cta && (
+            <a href={modelBanner.cta.href} class="btn btn-primary mt-10">
+            {modelBanner.cta.label} <Icon name="arrow-right" size={16} stroke={1.5} />
+            </a>
+        )}
+        </div>
+    </div>
+
+    <!-- Celular: la maqueta va debajo del texto -->
+    <div class="relative aspect-[1000/680] px-2 pb-6 md:hidden" aria-hidden="true">
+        {img ? (
+        <img src={img.src} alt="" width={img.width} height={img.height} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+        ) : (
+        <ModelDrawing fade={false} crop />
+        )}
+    </div>
+</section>

@@ -115,3 +115,16 @@ export const projectTypes = [
   'Otro',
 ] as const;
 
+
+/**
+ * Sección visual con fondo de maqueta (inicio).
+ * `image`: si Alfonsina tiene una foto real de una maqueta, se usa en lugar
+ * del dibujo (guardarla en /public/images/ y completar los datos).
+ */
+export const modelBanner = {
+  eyebrow: 'Del boceto a la obra',
+  title: 'Cada espacio empieza como una idea.',
+  text: 'Antes de construirse, cada proyecto se piensa en volumen, luz y materia: una maqueta, un plano, una decisión a la vez.',
+  cta: { label: 'Ver proyectos', href: '/proyectos' },
+  image: null as null | { src: string; alt: string; width: number; height: number },
+};
