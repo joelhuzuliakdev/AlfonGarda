@@ -16,7 +16,7 @@ const env = import.meta.env;
 const clean = (v: string | undefined | null) => (v && v.trim() !== '' ? v.trim() : null);
 
 export const site = {
-  name: 'Alfon Garda',
+  name: 'Alfonsina Garda',
   displayName: 'Arq. Alfonsina Garda',
   shortName: 'Alfon Garda',
   brand: 'ALFON GARDA',
@@ -27,7 +27,7 @@ export const site = {
   language: 'es-AR',
   locale: 'es_AR',
 
-    location: {
+  location: {
     city: 'Córdoba',
     region: 'Córdoba',
     country: 'Argentina',
@@ -66,12 +66,17 @@ export const site = {
     searchConsoleVerification: clean(env.PUBLIC_GSC_VERIFICATION),
   },
 
-    /** PDF del portfolio para descargar (p. ej. '/portfolio-alfonsina-garda.pdf' en /public). null = sin botón. */
+  /** PDF del portfolio para descargar (p. ej. '/portfolio-alfonsina-garda.pdf' en /public). null = sin botón. */
   portfolioPdf: null as string | null,
 
-  /** Imagen de portada si no hay un proyecto destacado publicado. */
+  /** Portada: la imagen se usa si no hay un proyecto destacado publicado. */
   hero: {
-    image: null as null | { src: string; alt: string; width: number; height: number },
+    image: {
+      src: '/images/portada.webp',
+      alt: 'Proyecto de la Arq. Alfonsina Garda en Córdoba',
+      width: 1600,
+      height: 2000,
+    } as null | { src: string; alt: string; width: number; height: number },
     title: 'Arquitectura que transforma ideas en espacios.',
     description:
       'Cada proyecto es una oportunidad para crear espacios que conecten funcionalidad, estética y personalidad.',
