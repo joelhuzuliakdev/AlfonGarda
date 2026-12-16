@@ -14,7 +14,7 @@
 
 export const about = {
   portrait: {
-    src: '/images/profile/alfon-garda-arquitecta.webp',
+    src: '/images/profile/fondoAlfon.webp',
     alt: 'Arq. Alfonsina Garda, arquitecta en Córdoba, Argentina',
     width: 1200,
     height: 1500,
