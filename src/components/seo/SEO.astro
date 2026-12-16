@@ -27,7 +27,7 @@ const fullTitle = formatTitle(title);
 const desc = truncate(description || site.seo.defaultDescription, 160);
 const canonical = absoluteUrl(canonicalPath === '/' ? '/' : canonicalPath.replace(/\/$/, ''));
 const ogImage = image?.src ? absoluteUrl(image.src) : absoluteUrl(site.seo.ogImage);
-const ogAlt = image?.alt || `${site.name} · ${site.profession} en ${site.location.city}`;
+const ogAlt = image?.alt || `${site.displayName} · ${site.profession} en ${site.location.label}`;
 ---
 
 <title>{fullTitle}</title>

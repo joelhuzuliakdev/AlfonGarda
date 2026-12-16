@@ -2,7 +2,6 @@
 import Layout from '@/layouts/Layout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Portrait from '@/components/Portrait.astro';
-import Provisional from '@/components/ui/Provisional.astro';
 import ProcessSection from '@/components/ProcessSection.astro';
 import ContactSection from '@/components/ContactSection.astro';
 import { about } from '@/config/content';
@@ -15,8 +14,8 @@ const breadcrumbs = [
 ---
 
 <Layout
-  title={`Sobre mí · ${site.name}, arquitecta en ${site.location.city}`}
-  description={`Conocé a ${site.name}, arquitecta en ${site.location.city}, ${site.location.region}: su enfoque, filosofía de trabajo y especialidades en arquitectura y diseño.`}
+  title="Sobre mí"
+  description={`${site.displayName}, arquitecta egresada de la FAUD UNC. Proyectos de vivienda, espacios comerciales, interiores y dirección de obra en ${site.location.label}.`}
   pageType="AboutPage"
   type="profile"
   breadcrumbs={breadcrumbs}
@@ -28,68 +27,24 @@ const breadcrumbs = [
         <div class="lg:sticky lg:top-28"><Portrait eager /></div>
       </div>
       <div class="lg:col-span-6 lg:col-start-7">
-        <p class="eyebrow eyebrow-rule">Sobre mí</p>
-        <h1 class="mt-5 text-display">{site.name}</h1>
-        <p class="mt-4 font-display text-title text-muted italic">{site.profession} · {site.location.city}, {site.location.region}</p>
+        <p class="eyebrow eyebrow-rule">{site.displayName} · {site.location.label}</p>
+        <h1 class="mt-5 text-display">Sobre mí</h1>
 
-        <Provisional active={about.intro.provisional} class="mt-12">
-          <p class="text-lead text-graphite">{about.intro.text}</p>
-        </Provisional>
-
-        <div class="mt-16 space-y-14">
-          <section aria-labelledby="filosofia">
-            <h2 id="filosofia" class="text-title">Filosofía de trabajo</h2>
-            <Provisional active={about.philosophy.provisional} class="mt-5">
-              <p class="text-muted">{about.philosophy.text}</p>
-            </Provisional>
-          </section>
-
-          <section aria-labelledby="enfoque">
-            <h2 id="enfoque" class="text-title">Enfoque arquitectónico</h2>
-            <Provisional active={about.approach.provisional} class="mt-5">
-              <p class="text-muted">{about.approach.text}</p>
-            </Provisional>
-          </section>
-
-          <section aria-labelledby="especialidades">
-            <h2 id="especialidades" class="text-title">Especialidades</h2>
-            <Provisional active={about.specialties.provisional} class="mt-5">
-              <ul class="divide-y divide-sand border-y border-sand">
-                {about.specialties.items.map((s) => <li class="py-3.5">{s}</li>)}
-              </ul>
-            </Provisional>
-          </section>
-
-          <section aria-labelledby="formacion">
-            <h2 id="formacion" class="text-title">Formación académica</h2>
-            {about.education.length > 0 ? (
-              <ul class="mt-5 divide-y divide-sand border-y border-sand">
-                {about.education.map((e) => (
-                  <li class="flex flex-wrap justify-between gap-2 py-3.5"><span>{e.title} — {e.institution}</span>{e.year && <span class="text-muted">{e.year}</span>}</li>
-                ))}
-              </ul>
-            ) : (
-              <Provisional class="mt-5" label="Pendiente de información">
-                <p class="text-muted">Esta sección se completará con la formación académica confirmada por la arquitecta.</p>
-              </Provisional>
-            )}
-          </section>
-
-          <section aria-labelledby="experiencia">
-            <h2 id="experiencia" class="text-title">Experiencia profesional</h2>
-            {about.experience.length > 0 ? (
-              <ul class="mt-5 divide-y divide-sand border-y border-sand">
-                {about.experience.map((e) => (
-                  <li class="flex flex-wrap justify-between gap-2 py-3.5"><span>{e.role} — {e.place}</span>{e.period && <span class="text-muted">{e.period}</span>}</li>
-                ))}
-              </ul>
-            ) : (
-              <Provisional class="mt-5" label="Pendiente de información">
-                <p class="text-muted">Esta sección se completará con la experiencia profesional confirmada por la arquitecta.</p>
-              </Provisional>
-            )}
-          </section>
+        <div class="prose-editorial mt-12">
+          {about.paragraphs.map((p, i) => <p class:list={[i === 0 && 'text-lead text-ink']}>{p}</p>)}
         </div>
+
+        <section aria-labelledby="especialidades" class="mt-16">
+          <h2 id="especialidades" class="text-title">Especialidades</h2>
+          <ul class="mt-6 grid border-t border-sand sm:grid-cols-2 sm:gap-x-10">
+            {about.specialties.map((s) => (
+              <li class="flex items-baseline gap-3 border-b border-sand py-3.5">
+                <span aria-hidden="true" class="h-px w-3 shrink-0 translate-y-[-0.3em] bg-olive"></span>
+                {s}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </div>
   </section>

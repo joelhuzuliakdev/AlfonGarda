@@ -21,7 +21,7 @@ export function truncate(text: string, max: number): string {
 
 export function formatTitle(title?: string | null): string {
   if (!title) return site.seo.defaultTitle;
-  if (title.includes('Alfon Garda')) return title;
+  if (title.includes(site.name)) return title;
   return site.seo.titleTemplate.replace('%s', title);
 }
 
@@ -39,6 +39,12 @@ export function personSchema(): JsonLd {
     '@type': 'Person',
     '@id': PERSON_ID,
     name: site.name,
+    alternateName: [site.displayName, site.shortName],
+    honorificPrefix: 'Arq.',
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: 'Facultad de Arquitectura, Urbanismo y Diseño — Universidad Nacional de Córdoba',
+    },
     jobTitle: site.profession,
     url: site.url,
     address: address(),
@@ -52,7 +58,7 @@ export function businessSchema(): JsonLd {
   return {
     '@type': 'ProfessionalService',
     '@id': BUSINESS_ID,
-    name: `${site.name} · ${site.profession}`,
+    name: `${site.displayName} · ${site.tagline}`,
     description: site.seo.defaultDescription,
     url: site.url,
     image: absoluteUrl(site.seo.ogImage),

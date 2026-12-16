@@ -37,7 +37,7 @@ const description = project
     truncate(
       project.summary ||
         project.description ||
-        `${project.title}: proyecto de ${catName?.toLowerCase() ?? 'arquitectura'} de ${site.name}, arquitecta en ${site.location.city}, ${site.location.region}.`,
+        `${project.title}: proyecto de ${catName?.toLowerCase() ?? 'arquitectura'} de ${site.name}, arquitecta en ${site.location.label}.`,
       158,
     )
   : 'La página que buscás no existe o fue movida.';

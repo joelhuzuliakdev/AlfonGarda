@@ -44,7 +44,7 @@ const facts = [
   area && { label: 'Superficie', value: area },
 ].filter((f): f is { label: string; value: string } => Boolean(f));
 
-const coverAlt = project.cover_alt || `${project.title}${project.location ? `, ${project.location}` : ''} — ${site.name} ${site.profession}`;
+const coverAlt = project.cover_alt || `${project.title}${project.location ? `, ${project.location}` : ''} — ${site.displayName} ${site.profession}`;
 ---
 
 <article>

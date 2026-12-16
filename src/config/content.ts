@@ -12,34 +12,33 @@
  * ════════════════════════════════════════════════════════════════════════
  */
 
-export interface ProvisionalText {
-  text: string;
-  provisional: boolean;
-}
-
 export const about = {
-  portrait: null as null | { src: string; alt: string; width: number; height: number },
-  intro: {
-    provisional: true,
-    text: 'Soy Alfon Garda, arquitecta en Río Segundo, Córdoba. Acompaño a personas, familias y empresas a transformar sus ideas en espacios pensados para habitarse.',
-  } satisfies ProvisionalText,
-  philosophy: {
-    provisional: true,
-    text: 'Entiendo la arquitectura como una conversación entre quienes habitan, el lugar y la luz. Cada decisión de proyecto busca equilibrio entre funcionalidad, estética y la personalidad de cada cliente.',
-  } satisfies ProvisionalText,
-  approach: {
-    provisional: true,
-    text: 'Trabajo con procesos claros, escucha atenta y un seguimiento cercano en cada etapa, desde la primera idea hasta el espacio terminado.',
-  } satisfies ProvisionalText,
-  /** Formación académica: completar con datos reales. */
-  education: [] as { title: string; institution: string; year?: string }[],
-  /** Experiencia profesional: completar con datos reales. */
-  experience: [] as { role: string; place: string; period?: string }[],
+  portrait: {
+    src: '/images/profile/alfon-garda-arquitecta.webp',
+    alt: 'Arq. Alfonsina Garda, arquitecta en Córdoba, Argentina',
+    width: 1200,
+    height: 1500,
+  } as null | { src: string; alt: string; width: number; height: number },
+  /** Texto de "Sobre mí" (confirmado por la arquitecta). */
+  paragraphs: [
+    'Soy arquitecta egresada de la Facultad de Arquitectura, Urbanismo y Diseño de la Universidad Nacional de Córdoba (FAUD UNC).',
+    'Entiendo la arquitectura como un proceso creativo y sensible, en el que cada proyecto construye su propia identidad a través del diseño, la materialidad y la relación entre los espacios.',
+    'Cuento con experiencia en proyectos de vivienda y espacios comerciales, participando en distintas etapas del proceso arquitectónico: desde el desarrollo de la idea y la documentación técnica hasta la conducción de obra.',
+    'Me considero una persona creativa, práctica y resolutiva, comprometida con cada desafío y motivada por seguir explorando nuevas formas de proyectar y habitar.',
+  ],
   /** Especialidades confirmadas. */
-  specialties: {
-    provisional: true,
-    items: ['Arquitectura residencial', 'Diseño de interiores', 'Remodelaciones y ampliaciones'],
-  },
+  specialties: [
+    'Diseño arquitectónico',
+    'Diseño de interiores',
+    'Arquitectura residencial',
+    'Arquitectura comercial',
+    'Remodelaciones y refuncionalización',
+    'Anteproyectos arquitectónicos',
+    'Proyecto y documentación técnica',
+    'Dirección y conducción de obra',
+    'Desarrollo de legajos técnicos',
+    'Representación arquitectónica y visualización 3D',
+  ],
 };
 
 export type IconName =
@@ -49,7 +48,9 @@ export type IconName =
   | 'armchair'
   | 'hammer'
   | 'helmet'
-  | 'message-circle';
+  | 'message-circle'
+  | 'cube'
+  | 'file-text';
 
 export interface Service {
   slug: string;
@@ -61,62 +62,22 @@ export interface Service {
 }
 
 export const services: Service[] = [
-  {
-    slug: 'proyecto-arquitectonico',
-    title: 'Proyecto arquitectónico',
-    description:
-      'Desarrollo integral de la idea: anteproyecto, proyecto y documentación para construir con claridad y precisión.',
-    icon: 'compass',
-    confirmed: false,
-  },
-  {
-    slug: 'arquitectura-residencial',
-    title: 'Arquitectura residencial',
-    description:
-      'Viviendas pensadas a medida de quienes las habitan, su forma de vivir, el terreno y el entorno.',
-    icon: 'home',
-    confirmed: false,
-  },
-  {
-    slug: 'arquitectura-comercial',
-    title: 'Arquitectura comercial',
-    description:
-      'Locales, oficinas y espacios de trabajo que comunican la identidad de cada marca y funcionan de verdad.',
-    icon: 'building-store',
-    confirmed: false,
-  },
-  {
-    slug: 'diseno-de-interiores',
-    title: 'Diseño de interiores',
-    description:
-      'Materiales, iluminación, mobiliario y detalles que dan carácter y calidez a cada ambiente.',
-    icon: 'armchair',
-    confirmed: false,
-  },
-  {
-    slug: 'remodelaciones-y-ampliaciones',
-    title: 'Remodelaciones y ampliaciones',
-    description:
-      'Nuevas posibilidades para espacios existentes: reorganizar, ampliar y actualizar con criterio.',
-    icon: 'hammer',
-    confirmed: false,
-  },
-  {
-    slug: 'direccion-de-obra',
-    title: 'Dirección y seguimiento de obra',
-    description:
-      'Acompañamiento durante la construcción para que lo proyectado se materialice con calidad.',
-    icon: 'helmet',
-    confirmed: false,
-  },
-  {
-    slug: 'asesoramiento',
-    title: 'Asesoramiento arquitectónico',
-    description:
-      'Orientación profesional para tomar buenas decisiones antes de comprar, construir o reformar.',
-    icon: 'message-circle',
-    confirmed: false,
-  },
+  { slug: 'proyecto-arquitectonico', title: 'Proyecto arquitectónico', icon: 'compass', confirmed: true,
+    description: 'Del anteproyecto al proyecto definitivo: ideas, diseño y documentación técnica para construir con claridad y precisión.' },
+  { slug: 'arquitectura-residencial', title: 'Arquitectura residencial', icon: 'home', confirmed: true,
+    description: 'Viviendas pensadas a medida de quienes las habitan, su forma de vivir, el terreno y el entorno.' },
+  { slug: 'arquitectura-comercial', title: 'Arquitectura comercial', icon: 'building-store', confirmed: true,
+    description: 'Locales y espacios de trabajo que comunican la identidad de cada marca y funcionan de verdad.' },
+  { slug: 'diseno-de-interiores', title: 'Diseño de interiores', icon: 'armchair', confirmed: true,
+    description: 'Materiales, iluminación, mobiliario y detalles que dan carácter y calidez a cada ambiente.' },
+  { slug: 'remodelaciones-y-refuncionalizacion', title: 'Remodelaciones y refuncionalización', icon: 'hammer', confirmed: true,
+    description: 'Nuevas posibilidades para espacios existentes: reorganizar, actualizar y darles un nuevo uso con criterio.' },
+  { slug: 'direccion-de-obra', title: 'Dirección y conducción de obra', icon: 'helmet', confirmed: true,
+    description: 'Acompañamiento durante la construcción para que lo proyectado se materialice con calidad.' },
+  { slug: 'documentacion-tecnica', title: 'Documentación y legajos técnicos', icon: 'file-text', confirmed: true,
+    description: 'Planos, detalles y legajos técnicos completos para presentaciones, trámites y ejecución de obra.' },
+  { slug: 'visualizacion-3d', title: 'Visualización 3D', icon: 'cube', confirmed: true,
+    description: 'Representación arquitectónica y renders para anticipar cómo se verá y se vivirá cada espacio.' },
 ];
 
 export const process = {

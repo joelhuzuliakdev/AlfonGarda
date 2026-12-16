@@ -7,7 +7,8 @@ import EmptyProjects from '@/components/EmptyProjects.astro';
 import ContactSection from '@/components/ContactSection.astro';
 import { getCategories, getPublishedProjects } from '@/lib/projects';
 import { PUBLIC_CACHE } from '@/lib/utils';
-import { absoluteUrl } from '@/config/site';
+import { absoluteUrl, site } from '@/config/site';
+import Icon from '@/components/ui/Icon.astro';
 
 export const prerender = false;
 
@@ -43,8 +44,8 @@ Astro.response.headers.set('Cache-Control', PUBLIC_CACHE);
 ---
 
 <Layout
-  title={activeName ? `Proyectos de ${activeName.toLowerCase()} en Córdoba` : 'Proyectos de arquitectura en Río Segundo y Córdoba'}
-  description="Portfolio de Alfon Garda: proyectos de arquitectura residencial, comercial, diseño de interiores, remodelaciones y ampliaciones en Río Segundo y la provincia de Córdoba."
+  title={activeName ? `Proyectos de ${activeName.toLowerCase()} en Córdoba` : 'Proyectos de arquitectura en Córdoba, Argentina'}
+  description="Portfolio de la Arq. Alfonsina Garda: proyectos de arquitectura residencial, comercial, diseño de interiores, remodelaciones y ampliaciones en Córdoba, Argentina."
   canonicalPath="/proyectos"
   pageType="CollectionPage"
   breadcrumbs={breadcrumbs}
@@ -57,9 +58,16 @@ Astro.response.headers.set('Cache-Control', PUBLIC_CACHE);
         <p class="eyebrow eyebrow-rule">Portfolio{activeName ? ` · ${activeName}` : ''}</p>
         <h1 class="mt-5 text-display">Proyectos</h1>
       </div>
-      <p class="text-lead text-muted lg:col-span-4">
-        Arquitectura residencial y comercial, interiores, remodelaciones y ampliaciones en Río Segundo y Córdoba.
-      </p>
+      <div class="lg:col-span-4">
+        <p class="text-lead text-muted">
+          Arquitectura residencial y comercial, interiores, remodelaciones y refuncionalización.
+        </p>
+        {site.portfolioPdf && (
+          <a href={site.portfolioPdf} target="_blank" rel="noopener" class="btn btn-ghost mt-6" data-track="portfolio_pdf_download">
+            Descargar portfolio (PDF) <Icon name="arrow-up-right" size={16} stroke={1.5} />
+          </a>
+        )}
+      </div>
     </div>
 
     <div class="mt-16 mb-14">

@@ -17,6 +17,8 @@ const clean = (v: string | undefined | null) => (v && v.trim() !== '' ? v.trim()
 
 export const site = {
   name: 'Alfon Garda',
+  displayName: 'Arq. Alfonsina Garda',
+  shortName: 'Alfon Garda',
   brand: 'ALFON GARDA',
   initials: 'AG',
   profession: 'Arquitecta',
@@ -25,19 +27,13 @@ export const site = {
   language: 'es-AR',
   locale: 'es_AR',
 
-  location: {
-    city: 'Río Segundo',
+    location: {
+    city: 'Córdoba',
     region: 'Córdoba',
     country: 'Argentina',
     countryCode: 'AR',
-    /** Texto completo para mostrar en la web */
-    label: 'Río Segundo, Córdoba, Argentina',
-    /**
-     * Zonas de trabajo para datos estructurados. Agregá localidades cercanas
-     * SOLO cuando Alfon confirme que trabaja allí (p. ej. Pilar, Laguna Larga,
-     * Córdoba Capital…).
-     */
-    areaServed: ['Río Segundo', 'Provincia de Córdoba'],
+    label: 'Córdoba, Argentina',
+    areaServed: ['Provincia de Córdoba', 'Argentina'],
   },
 
   contact: {
@@ -57,10 +53,10 @@ export const site = {
   profiles: [] as { label: string; url: string }[],
 
   seo: {
-    defaultTitle: 'Alfon Garda · Arquitecta en Río Segundo, Córdoba',
-    titleTemplate: '%s · Alfon Garda Arquitecta',
+    defaultTitle: 'Arq. Alfonsina Garda · Arquitecta en Córdoba, Argentina',
+    titleTemplate: '%s · Arq. Alfonsina Garda',
     defaultDescription:
-      'Alfon Garda, arquitecta en Río Segundo, Córdoba. Proyectos de arquitectura residencial, comercial, diseño de interiores, remodelaciones y ampliaciones.',
+      'Arq. Alfonsina Garda, arquitecta en Córdoba, Argentina. Proyectos de arquitectura residencial, comercial, diseño de interiores, remodelaciones y ampliaciones.',
     ogImage: '/og-default.png',
     themeColor: '#F8F1EB',
   },
@@ -69,6 +65,9 @@ export const site = {
     ga4Id: clean(env.PUBLIC_GA4_ID),
     searchConsoleVerification: clean(env.PUBLIC_GSC_VERIFICATION),
   },
+
+    /** PDF del portfolio para descargar (p. ej. '/portfolio-alfonsina-garda.pdf' en /public). null = sin botón. */
+  portfolioPdf: null as string | null,
 
   /** Imagen de portada si no hay un proyecto destacado publicado. */
   hero: {
