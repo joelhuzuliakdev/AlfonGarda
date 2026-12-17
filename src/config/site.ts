@@ -37,12 +37,12 @@ export const site = {
   },
 
   contact: {
-    /** Formato internacional, solo dígitos. Ej: '549351XXXXXXX'. PENDIENTE. */
-    whatsapp: clean(env.PUBLIC_WHATSAPP_NUMBER) ?? null,
-    /** Usuario de Instagram sin "@". PENDIENTE. */
-    instagram: clean(env.PUBLIC_INSTAGRAM_USER) ?? null,
-    /** Correo profesional. PENDIENTE. */
-    email: clean(env.PUBLIC_CONTACT_EMAIL) ?? null,
+    /** Formato internacional, solo dígitos (+54 9 3572 584117) */
+    whatsapp: clean(env.PUBLIC_WHATSAPP_NUMBER) ?? '5493572584117',
+    /** Usuario de Instagram sin "@" */
+    instagram: clean(env.PUBLIC_INSTAGRAM_USER) ?? 'alfonsinag_studio',
+    /** Correo profesional */
+    email: clean(env.PUBLIC_CONTACT_EMAIL) ?? 'alfonsina.garda.arq@gmail.com',
     whatsappMessage:
       'Hola Alfon, estuve viendo tu página web y me gustaría realizar una consulta sobre un proyecto de arquitectura.',
     whatsappProjectMessage: (projectTitle: string) =>
