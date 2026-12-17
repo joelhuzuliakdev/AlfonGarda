@@ -19,7 +19,7 @@ export const site = {
   name: 'Alfonsina Garda',
   displayName: 'Arq. Alfonsina Garda',
   shortName: 'Alfon Garda',
-  brand: 'ARQ. ALFON GARDA',
+  brand: 'ARQ. ALFONSINA GARDA',
   initials: 'AG',
   profession: 'Arquitecta',
   tagline: 'Arquitectura y diseño',
