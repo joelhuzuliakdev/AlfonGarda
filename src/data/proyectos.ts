@@ -90,7 +90,6 @@ export interface LocalProjectImage {
         { src: '/images/projects/moka/moka4.webp', alt: 'Moka, detalle de materiales' },
         { src: '/images/projects/moka/moka5.webp', alt: 'Moka, interior del local' },
         { src: '/images/projects/moka/moka6.webp', alt: 'Moka, interior del local' },
-        { src: '/images/projects/moka/moka7.webp', alt: 'Moka, planta', kind: 'plan' },
         ],
         featured: false,
         published: true,
