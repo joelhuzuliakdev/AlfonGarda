@@ -1,5 +1,6 @@
 import { getPublicClient, type TypedClient } from './supabase';
 import type { CategoryRow, ProjectImageRow, ProjectRow } from './database.types';
+import { localProjects, type LocalProject } from '@/data/proyectos';
 
 export type ProjectCardData = Pick<
   ProjectRow,
@@ -30,7 +31,7 @@ function logError(context: string, error: unknown) {
   console.error(`[projects] ${context}:`, error);
 }
 
-export async function getCategories(client: TypedClient | null = getPublicClient()): Promise<CategoryRow[]> {
+async function dbGetCategories(client: TypedClient | null): Promise<CategoryRow[]> {
   if (!client) return [];
   const { data, error } = await client
     .from('categories')
@@ -44,19 +45,16 @@ export async function getCategories(client: TypedClient | null = getPublicClient
   return data ?? [];
 }
 
-export async function getPublishedProjects(options: { category?: string | null; limit?: number } = {}): Promise<ProjectCardData[]> {
+async function dbGetPublishedProjects(): Promise<ProjectCardData[]> {
   const client = getPublicClient();
   if (!client) return [];
-  let query = client
+  const { data, error } = await client
     .from('projects')
     .select(CARD_COLUMNS)
     .eq('status', 'published')
     .order('featured', { ascending: false })
     .order('year', { ascending: false, nullsFirst: false })
     .order('published_at', { ascending: false });
-  if (options.category) query = query.eq('category', options.category);
-  if (options.limit) query = query.limit(options.limit);
-  const { data, error } = await query;
   if (error) {
     logError('getPublishedProjects', error);
     return [];
@@ -64,7 +62,7 @@ export async function getPublishedProjects(options: { category?: string | null; 
   return (data ?? []) as ProjectCardData[];
 }
 
-export async function getFeaturedProject(): Promise<ProjectCardData | null> {
+async function dbGetFeaturedProject(): Promise<ProjectCardData | null> {
   const client = getPublicClient();
   if (!client) return null;
   const { data, error } = await client
@@ -84,10 +82,7 @@ export async function getFeaturedProject(): Promise<ProjectCardData | null> {
 }
 
 /** Proyecto con sus imágenes. Con el cliente público solo devuelve publicados. */
-export async function getProjectBySlug(
-  slug: string,
-  client: TypedClient | null = getPublicClient(),
-): Promise<ProjectDetail | null> {
+async function dbGetProjectBySlug(slug: string, client: TypedClient | null): Promise<ProjectDetail | null> {
   if (!client) return null;
   const { data, error } = await client
     .from('projects')
@@ -116,41 +111,6 @@ export async function getProjectById(id: string, client: TypedClient): Promise<P
   return (data as ProjectDetail | null) ?? null;
 }
 
-export async function getRelatedProjects(project: ProjectRow, limit = 2): Promise<ProjectCardData[]> {
-  const client = getPublicClient();
-  if (!client) return [];
-  let query = client
-    .from('projects')
-    .select(CARD_COLUMNS)
-    .eq('status', 'published')
-    .neq('id', project.id)
-    .order('published_at', { ascending: false })
-    .limit(limit);
-  if (project.category) query = query.eq('category', project.category);
-  const { data, error } = await query;
-  if (error) {
-    logError('getRelatedProjects', error);
-    return [];
-  }
-  return (data ?? []) as ProjectCardData[];
-}
-
-/** Para el sitemap */
-export async function getPublishedSlugs(): Promise<{ slug: string; updated_at: string }[]> {
-  const client = getPublicClient();
-  if (!client) return [];
-  const { data, error } = await client
-    .from('projects')
-    .select('slug,updated_at')
-    .eq('status', 'published')
-    .order('published_at', { ascending: false });
-  if (error) {
-    logError('getPublishedSlugs', error);
-    return [];
-  }
-  return data ?? [];
-}
-
 export function categoryName(categories: CategoryRow[], slug: string | null): string | null {
   if (!slug) return null;
   return categories.find((c) => c.slug === slug)?.name ?? null;
@@ -161,3 +121,114 @@ export const imageKindLabel: Record<ProjectImageRow['kind'], string> = {
   render: 'Render',
   plan: 'Plano',
 };
+
+/* ════════════════════════════════════════════════════════════════════════
+    Proyectos locales (src/data/proyectos.ts) + Supabase
+   ════════════════════════════════════════════════════════════════════════ */
+
+export const DEFAULT_CATEGORIES: CategoryRow[] = [
+  ['residencial', 'Arquitectura residencial'],
+  ['comercial', 'Arquitectura comercial'],
+  ['interiores', 'Diseño de interiores'],
+  ['remodelaciones', 'Remodelaciones'],
+  ['ampliaciones', 'Ampliaciones'],
+  ['otros', 'Otros proyectos'],
+].map(([slug, name], i) => ({ slug, name, display_order: i + 1, created_at: '2026-01-01T00:00:00Z' }));
+
+function localToDetail(p: LocalProject): ProjectDetail {
+  const id = `local-${p.slug}`;
+  const iso = new Date(`${p.date}T12:00:00Z`).toISOString();
+  const cover = p.images[0];
+  return {
+    id,
+    title: p.title,
+    slug: p.slug,
+    summary: p.summary,
+    description: p.description,
+    process: p.process,
+    features: p.features,
+    category: p.category,
+    location: p.location,
+    year: p.year,
+    area: p.area,
+    cover_image: cover?.src ?? null,
+    cover_alt: cover?.alt ?? null,
+    cover_width: cover?.width ?? null,
+    cover_height: cover?.height ?? null,
+    status: p.published ? 'published' : 'draft',
+    featured: p.featured,
+    meta_title: p.metaTitle ?? null,
+    meta_description: p.metaDescription ?? null,
+    published_at: iso,
+    created_at: iso,
+    updated_at: iso,
+    images: p.images.map((img, i) => ({
+      id: `${id}-${i}`,
+      project_id: id,
+      image_url: img.src,
+      storage_path: img.src,
+      alt_text: img.alt,
+      kind: img.kind ?? 'photo',
+      width: img.width ?? null,
+      height: img.height ?? null,
+      display_order: i,
+      created_at: iso,
+    })),
+  };
+}
+
+const publishedLocal = (): ProjectDetail[] => localProjects.filter((p) => p.published).map(localToDetail);
+
+function sortCards<T extends ProjectCardData>(list: T[]): T[] {
+  return [...list].sort(
+    (a, b) =>
+      Number(b.featured) - Number(a.featured) ||
+      (b.year ?? -Infinity) - (a.year ?? -Infinity) ||
+      (b.published_at ?? '').localeCompare(a.published_at ?? ''),
+  );
+}
+
+/** Une Supabase + locales (si coincide la URL, gana Supabase). */
+async function allPublished(): Promise<ProjectCardData[]> {
+  const db = await dbGetPublishedProjects();
+  const slugs = new Set(db.map((p) => p.slug));
+  return sortCards([...db, ...publishedLocal().filter((p) => !slugs.has(p.slug))]);
+}
+
+export async function getCategories(client: TypedClient | null = getPublicClient()): Promise<CategoryRow[]> {
+  const db = await dbGetCategories(client);
+  return db.length ? db : DEFAULT_CATEGORIES;
+}
+
+export async function getPublishedProjects(options: { category?: string | null; limit?: number } = {}): Promise<ProjectCardData[]> {
+  let list = await allPublished();
+  if (options.category) list = list.filter((p) => p.category === options.category);
+  return options.limit ? list.slice(0, options.limit) : list;
+}
+
+export async function getFeaturedProject(): Promise<ProjectCardData | null> {
+  const db = await dbGetFeaturedProject();
+  if (db) return db;
+  return publishedLocal().find((p) => p.featured && p.cover_image) ?? null;
+}
+
+/** Proyecto con sus imágenes. Primero Supabase, después los locales publicados. */
+export async function getProjectBySlug(
+  slug: string,
+  client: TypedClient | null = getPublicClient(),
+): Promise<ProjectDetail | null> {
+  const db = await dbGetProjectBySlug(slug, client);
+  if (db) return db;
+  return publishedLocal().find((p) => p.slug === slug) ?? null;
+}
+
+export async function getRelatedProjects(project: ProjectRow, limit = 2): Promise<ProjectCardData[]> {
+  const others = (await allPublished()).filter((p) => p.slug !== project.slug);
+  const same = others.filter((p) => project.category && p.category === project.category);
+  return [...same, ...others.filter((p) => !same.includes(p))].slice(0, limit);
+}
+
+/** Para el sitemap */
+export async function getPublishedSlugs(): Promise<{ slug: string; updated_at: string }[]> {
+  return (await allPublished()).map((p) => ({ slug: p.slug, updated_at: p.updated_at }));
+}

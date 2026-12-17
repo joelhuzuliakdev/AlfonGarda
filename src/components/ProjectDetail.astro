@@ -89,7 +89,7 @@ const coverAlt = project.cover_alt || `${project.title}${project.location ? `, $
           fetchpriority="high"
           loading="eager"
           decoding="async"
-          class="max-h-[88vh] w-full object-cover"
+          class="max-h-[72vh] w-full object-cover"
         />
         <span class="absolute right-4 bottom-4 inline-flex h-10 w-10 items-center justify-center bg-warm/90 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
           <Icon name="arrows-maximize" size={18} />
@@ -137,28 +137,36 @@ const coverAlt = project.cover_alt || `${project.title}${project.location ? `, $
     </aside>
   </div>
 
-  {photos.length > 0 && (
+    {photos.length > 0 && (
     <section class="container-page pb-20 md:pb-28" aria-labelledby="galeria">
       <h2 id="galeria" class="eyebrow eyebrow-rule font-sans">Galería</h2>
-      <ul class="mt-10 grid gap-4 md:grid-cols-2 md:gap-6">
-        {photos.map((img, i) => {
-          const wide = i % 3 === 0 || (i === photos.length - 1 && i % 3 === 1);
-          return (
-          <li class:list={[wide && 'md:col-span-2']} data-reveal>
-            <button type="button" class="img-zoom block w-full cursor-zoom-in overflow-hidden bg-sand" data-lightbox data-src={img.image_url} data-alt={altFor(img)} data-w={img.width ?? undefined} data-h={img.height ?? undefined} aria-label={`Ampliar: ${altFor(img)}`}>
+      <!-- Mosaico: cada foto mantiene su proporción original, sin recortes -->
+      <ul
+        class:list={[
+          'mt-10 gap-4 md:gap-6',
+          photos.length === 1 && 'max-w-3xl',
+          photos.length === 2 && 'columns-1 sm:columns-2',
+          photos.length >= 3 && 'columns-1 sm:columns-2 lg:columns-3',
+        ]}
+      >
+        {photos.map((img) => (
+          <li class="mb-4 break-inside-avoid md:mb-6" data-reveal>
+            <button type="button" class="img-zoom group relative block w-full cursor-zoom-in overflow-hidden bg-sand" data-lightbox data-src={img.image_url} data-alt={altFor(img)} data-w={img.width ?? undefined} data-h={img.height ?? undefined} aria-label={`Ampliar: ${altFor(img)}`}>
               <img
                 src={img.image_url}
                 alt={altFor(img)}
-                width={img.width ?? 1600}
-                height={img.height ?? 1067}
+                width={img.width ?? undefined}
+                height={img.height ?? undefined}
                 loading="lazy"
                 decoding="async"
-                class:list={['w-full object-cover', wide ? 'aspect-[16/9]' : 'aspect-[4/5]']}
+                class="block h-auto w-full"
               />
+              <span class="absolute right-3 bottom-3 inline-flex h-9 w-9 items-center justify-center bg-warm/90 text-ink opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                <Icon name="arrows-maximize" size={16} />
+              </span>
             </button>
           </li>
-          );
-        })}
+        ))}
       </ul>
     </section>
   )}
